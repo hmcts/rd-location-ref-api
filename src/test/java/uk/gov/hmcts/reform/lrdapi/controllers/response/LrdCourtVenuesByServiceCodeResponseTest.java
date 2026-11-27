@@ -86,7 +86,7 @@ class LrdCourtVenuesByServiceCodeResponseTest {
         return CourtVenue.builder()
             .courtType(courtType)
             .siteName("Aberdeen Tribunal Hearing Centre 1")
-            .openForPublic(Boolean.TRUE)
+            .openForPublic("Y")
             .region(region)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")

@@ -15,25 +15,26 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Immutable;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+/**
+ * V1 court venue mapping. Kept for backward compatibility until V1 API is deprecated.
+ */
 @Entity(name = "court_venue")
+@Immutable
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor
 @Setter
 @Builder
 @EqualsAndHashCode
-@Table(uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"epimms_id","service_code"}),
-    @UniqueConstraint(columnNames = {"mrd_venue_id"})
-})
+@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epimms_id","service_code"}))
 public class CourtVenue implements Serializable {
 
     @Column(name = "court_venue_id")
@@ -73,7 +74,7 @@ public class CourtVenue implements Serializable {
         insertable = false, updatable = false, nullable = false)
     private Cluster cluster;
 
-    private Boolean openForPublic;
+    private String openForPublic;
 
     private String courtAddress;
 
@@ -129,7 +130,7 @@ public class CourtVenue implements Serializable {
     @Column(name = "venue_ou_code")
     private String venueOuCode;
 
-    @Column(name = "mrd_building_location_id")
+    @Column(name = "mrd_build_location_id")
     private String mrdBuildingLocationId;
 
     @Id
@@ -141,30 +142,6 @@ public class CourtVenue implements Serializable {
 
     @Column(name = "fact_url")
     private String factUrl;
-
-    @Column(name = "court_status_code")
-    private String courtStatusCode;
-
-    @Column(name = "district_registry_venue_id")
-    private String districtRegistryVenueId;
-
-    @Column(name = "appeal_centre_venue_id")
-    private String appealCentreVenueId;
-
-    @Column(name = "effective_from_date")
-    private LocalDate effectiveFromDate;
-
-    @Column(name = "effective_to_date")
-    private LocalDate effectiveToDate;
-
-    @Column(name = "mrd_created_time")
-    private LocalDateTime mrdCreatedTime;
-
-    @Column(name = "mrd_updated_time")
-    private LocalDateTime mrdUpdatedTime;
-
-    @Column(name = "mrd_deleted_time")
-    private LocalDateTime mrdDeletedTime;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "court_type_id", referencedColumnName = "court_type_id",

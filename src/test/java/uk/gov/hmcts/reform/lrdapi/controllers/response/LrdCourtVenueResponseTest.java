@@ -37,7 +37,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .serviceCode("ABA5")
             .siteName("Aberdeen Tribunal Hearing Centre 1")
-            .openForPublic(Boolean.TRUE)
+            .openForPublic("Y")
             .region(region)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
@@ -115,7 +115,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .siteName("Aberdeen Tribunal Hearing Centre 1")
             .serviceCode("AAA6")
-            .openForPublic(Boolean.FALSE)
+            .openForPublic("N")
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
             .cluster(cluster)
@@ -196,7 +196,7 @@ class LrdCourtVenueResponseTest {
         courtVenue.setRegion(region);
         courtVenue.setCourtType(courtType);
         courtVenue.setCluster(cluster);
-        courtVenue.setOpenForPublic(Boolean.TRUE);
+        courtVenue.setOpenForPublic("Y");
         courtVenue.setCourtAddress("courtAddress");
         courtVenue.setPostcode("AB EYZ");
         courtVenue.setPhoneNumber("122324234");

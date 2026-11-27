@@ -651,8 +651,8 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertEquals("123463", venueResponse.getEpimsId());
         assertEquals("MRD-BLD-385", venueResponse.getMrdBuildingId());
         assertEquals("AAA6", venueResponse.getServiceCode());
-        assertEquals("OPEN", venueResponse.getCourtStatus());
-        assertEquals("Y", venueResponse.getOpenForPublic());
+        assertEquals("OPEN", venueResponse.getCourtStatusCode());
+        assertEquals(Boolean.TRUE, venueResponse.getOpenForPublic());
         assertThat(venueResponse.getNames()).extracting(LrdCourtVenueV2Response.Name::getName)
             .contains("Aberdeen Tribunal Hearing Centre 7", "ABERDEEN TRIBUNAL HEARING CENTRE 23");
         assertThat(venueResponse.getAddresses()).extracting(LrdCourtVenueV2Response.Address::getPostCode)
@@ -660,11 +660,11 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertThat(venueResponse.getContacts()).extracting(LrdCourtVenueV2Response.Contact::getValue)
             .contains("contact@example.gov.uk", "breathing.space@example.gov.uk");
         assertNotNull(venueResponse.getCourtUse());
-        assertTrue(venueResponse.getCourtUse().isHearingLocation());
-        assertTrue(venueResponse.getCourtUse().isCaseManagementLocation());
-        assertEquals("VOU123456", venueResponse.getVenueOuCode());
-        assertEquals("https://service.example.gov.uk", venueResponse.getServiceUrl());
-        assertEquals("https://fact.example.gov.uk", venueResponse.getFactUrl());
+        assertThat(venueResponse.getCourtUse()).contains("HEARING");
+        assertThat(venueResponse.getCourtUse()).contains("CASE_MANAGEMENT");
+        assertThat(venueResponse.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode).contains("VOU123456");
+        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://service.example.gov.uk");
+        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://fact.example.gov.uk");
     }
 
     @Test
