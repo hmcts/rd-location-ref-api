@@ -202,6 +202,7 @@ CREATE TABLE IF NOT EXISTS court_name_type (
     court_name_type_desc_cy VARCHAR(256),
     CONSTRAINT court_name_type_pk PRIMARY KEY (court_name_type)
 );
+
 CREATE TABLE IF NOT EXISTS contact_method (
     contact_method_code VARCHAR(64) NOT NULL,
     contact_method_desc VARCHAR(256),
@@ -265,7 +266,7 @@ CREATE TABLE IF NOT EXISTS court_venue_address (
     uprn VARCHAR(16),
     CONSTRAINT court_venue_address_pk PRIMARY KEY (mrd_venue_id, address_type, language_code),
     CONSTRAINT court_venue_address_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
-        REFERENCES court_venue (mrd_venue_id)
+    REFERENCES court_venue (mrd_venue_id)
 );
 
 CREATE TABLE IF NOT EXISTS court_venue_contact_details (

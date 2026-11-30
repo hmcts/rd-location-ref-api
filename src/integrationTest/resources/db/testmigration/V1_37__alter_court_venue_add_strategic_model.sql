@@ -6,9 +6,9 @@ BEGIN
         SELECT 1 FROM information_schema.columns
         WHERE table_name = 'court_venue' AND column_name = 'epims_id'
     ) THEN
-        ALTER TABLE court_venue ADD COLUMN epims_id VARCHAR(16);
-    END IF;
-    UPDATE court_venue SET epims_id = epimms_id WHERE epims_id IS NULL;
+ALTER TABLE court_venue ADD COLUMN epims_id VARCHAR(16);
+END IF;
+UPDATE court_venue SET epims_id = epimms_id WHERE epims_id IS NULL;
 END $$;
 
 DO $$
@@ -20,14 +20,14 @@ BEGIN
         SELECT 1 FROM information_schema.columns
         WHERE table_name = 'court_venue' AND column_name = 'mrd_build_location_id'
     ) THEN
-        ALTER TABLE court_venue RENAME COLUMN mrd_building_location_id TO mrd_build_location_id;
-    END IF;
+ALTER TABLE court_venue RENAME COLUMN mrd_building_location_id TO mrd_build_location_id;
+END IF;
 END $$;
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_build_location_id VARCHAR(50);
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS open_date DATE;
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS is_address VARCHAR(255);
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_venue_id VARCHAR(50);
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
 DO $$
@@ -36,19 +36,15 @@ BEGIN
         SELECT 1 FROM information_schema.columns
         WHERE table_name = 'court_venue' AND column_name = 'open_for_public' AND data_type = 'boolean'
     ) THEN
-        ALTER TABLE court_venue ALTER COLUMN open_for_public TYPE VARCHAR(1)
+ALTER TABLE court_venue ALTER COLUMN open_for_public TYPE VARCHAR(1)
         USING CASE WHEN open_for_public IS TRUE THEN 'Y' WHEN open_for_public IS FALSE THEN 'N' ELSE NULL END;
-    END IF;
+END IF;
 END $$;
 
 
 UPDATE court_venue
 SET mrd_venue_id = NULL
 WHERE mrd_venue_id = '';
-
-UPDATE court_venue
-SET mrd_venue_id = 'MRD-' || court_venue_id
-WHERE mrd_venue_id IS NULL;
 
 DO $$
 BEGIN
@@ -105,22 +101,7 @@ END IF;
 END $$;
 
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_service_uq'
-    ) THEN
-        ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_service_uq UNIQUE (epimms_id, service_code);
-    END IF;
-END $$;
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_id_service_uq'
-    ) THEN
-        ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_id_service_uq UNIQUE (epims_id, service_code);
-    END IF;
-END $$;
+ALTER TABLE court_venue DROP COLUMN IF EXISTS epimms_id;
 
 ALTER TABLE court_venue
   ADD CONSTRAINT court_venue_pk PRIMARY KEY (mrd_venue_id);
@@ -163,12 +144,26 @@ ALTER TABLE court_venue
 END IF;
 END $$;
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'court_venue_parent_venue_id_fk'
+    ) THEN
+ALTER TABLE court_venue
+  ADD CONSTRAINT court_venue_parent_venue_id_fk FOREIGN KEY (parent_venue_id)
+    REFERENCES court_venue (mrd_venue_id)
+    DEFERRABLE INITIALLY DEFERRED;
+END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS court_status (
-  court_status_code VARCHAR(32) NOT NULL,
+                                          court_status_code VARCHAR(32) NOT NULL,
   court_status_desc VARCHAR(256) NOT NULL,
   court_status_desc_cy VARCHAR(256),
   CONSTRAINT court_status_pk PRIMARY KEY (court_status_code)
-);
+  );
 
 DO $$
 BEGIN
@@ -184,10 +179,10 @@ END IF;
 END $$;
 
 CREATE TABLE IF NOT EXISTS court_venue_reference_code (
-                                             mrd_venue_id VARCHAR(16) NOT NULL,
+                                                        mrd_venue_id VARCHAR(16) NOT NULL,
   reference_code_type VARCHAR(64) NOT NULL,
   reference_code VARCHAR(256) NOT NULL,
-  CONSTRAINT court_venue_reference_code_pk PRIMARY KEY (mrd_venue_id, reference_code_type, reference_code),
+  CONSTRAINT court_venue_reference_code_pk PRIMARY KEY (mrd_venue_id, reference_code_type),
   CONSTRAINT court_venue_reference_code_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
   REFERENCES court_venue (mrd_venue_id)
   );
@@ -203,20 +198,10 @@ CREATE TABLE IF NOT EXISTS court_venue_url (
 
 CREATE TABLE IF NOT EXISTS court_name_type (
                                              court_name_type VARCHAR(64) NOT NULL,
-  court_name_type_desc VARCHAR(256) NOT NULL,
+  court_name_type_desc VARCHAR(256),
+  court_name_type_desc_cy VARCHAR(256),
   CONSTRAINT court_name_type_pk PRIMARY KEY (court_name_type)
   );
-
-INSERT INTO court_name_type (court_name_type, court_name_type_desc)
-VALUES
-  ('SITE', 'Site'),
-  ('COURT', 'Court'),
-  ('VENUE', 'Venue'),
-  ('EXTERNAL_SHORT', 'External Short'),
-  ('DISTRICT_REGISTRY_SITE', 'District Registry Site'),
-  ('DISTRICT_REGISTRY_EXTERNAL_SHORT', 'District Registry External Short')
-  ON CONFLICT (court_name_type) DO UPDATE
-                                     SET court_name_type_desc = EXCLUDED.court_name_type_desc;
 
 CREATE TABLE IF NOT EXISTS contact_method (
                                             contact_method_code VARCHAR(64) NOT NULL,
@@ -291,10 +276,10 @@ CREATE TABLE IF NOT EXISTS court_venue_name (
   );
 
 CREATE TABLE IF NOT EXISTS court_venue_address (
-                                     mrd_venue_id VARCHAR(16) NOT NULL,
+                                                 mrd_venue_id VARCHAR(16) NOT NULL,
   address_type VARCHAR(64) NOT NULL,
-  language_code VARCHAR(10) NOT NULL,
-  address VARCHAR(255),
+  language_code VARCHAR(2) NOT NULL DEFAULT 'EN',
+  address VARCHAR(512) NOT NULL,
   post_code VARCHAR(8),
   uprn VARCHAR(16),
   CONSTRAINT court_venue_address_pk PRIMARY KEY (mrd_venue_id, address_type, language_code),
@@ -303,10 +288,10 @@ CREATE TABLE IF NOT EXISTS court_venue_address (
   );
 
 CREATE TABLE IF NOT EXISTS court_venue_contact_details (
-                                             mrd_venue_id VARCHAR(16) NOT NULL,
+                                                         mrd_venue_id VARCHAR(16) NOT NULL,
   contact_method_code VARCHAR(64) NOT NULL,
   contact_type VARCHAR(64) NOT NULL,
-  contact_detail VARCHAR(1024) NOT NULL,
+  contact_detail VARCHAR(255),
   CONSTRAINT court_venue_contact_details_pk PRIMARY KEY (mrd_venue_id, contact_method_code, contact_type),
   CONSTRAINT court_venue_contact_details_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
   REFERENCES court_venue (mrd_venue_id),
@@ -317,7 +302,7 @@ CREATE TABLE IF NOT EXISTS court_venue_contact_details (
   );
 
 CREATE TABLE IF NOT EXISTS court_venue_use_mapping (
-                                               mrd_venue_id VARCHAR(16) NOT NULL,
+                                                     mrd_venue_id VARCHAR(16) NOT NULL,
   use_type VARCHAR(64) NOT NULL,
   CONSTRAINT court_venue_use_mapping_pk PRIMARY KEY (mrd_venue_id, use_type),
   CONSTRAINT court_venue_use_mapping_mrd_venue_id_fk FOREIGN KEY (mrd_venue_id)
@@ -325,6 +310,18 @@ CREATE TABLE IF NOT EXISTS court_venue_use_mapping (
   CONSTRAINT court_venue_use_mapping_type_fk FOREIGN KEY (use_type)
   REFERENCES use_type (use_type)
   );
+
+ALTER TABLE court_venue_address
+  ADD CONSTRAINT court_venue_address_type_fk FOREIGN KEY (address_type)
+    REFERENCES address_type (address_type);
+
+ALTER TABLE court_venue_reference_code
+  ADD CONSTRAINT court_venue_reference_code_type_fk FOREIGN KEY (reference_code_type)
+    REFERENCES reference_code_type (reference_code_type);
+
+ALTER TABLE court_venue_url
+  ADD CONSTRAINT court_venue_url_type_fk FOREIGN KEY (url_type)
+    REFERENCES url_type (url_type);
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_status;
 CREATE VIEW rdlocationreport.vw_court_status AS
@@ -338,7 +335,7 @@ FROM court_venue_reference_code;
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_name_type;
 CREATE VIEW rdlocationreport.vw_court_name_type AS
-SELECT court_name_type, court_name_type_desc
+SELECT court_name_type, court_name_type_desc, court_name_type_desc_cy
 FROM court_name_type;
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue_name;
@@ -371,6 +368,21 @@ CREATE VIEW rdlocationreport.vw_use_type AS
 SELECT use_type, use_type_desc, use_type_desc_cy
 FROM use_type;
 
+DROP VIEW IF EXISTS rdlocationreport.vw_address_type;
+CREATE VIEW rdlocationreport.vw_address_type AS
+SELECT address_type, address_type_desc, address_type_desc_cy
+FROM address_type;
+
+DROP VIEW IF EXISTS rdlocationreport.vw_reference_code_type;
+CREATE VIEW rdlocationreport.vw_reference_code_type AS
+SELECT reference_code_type, reference_code_desc, reference_code_desc_cy
+FROM reference_code_type;
+
+DROP VIEW IF EXISTS rdlocationreport.vw_url_type;
+CREATE VIEW rdlocationreport.vw_url_type AS
+SELECT url_type, url_type_desc, url_type_desc_cy
+FROM url_type;
+
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue_use_mapping;
 CREATE VIEW rdlocationreport.vw_court_venue_use_mapping AS
 SELECT mrd_venue_id, use_type
@@ -392,11 +404,11 @@ SELECT site_en.name AS site_name, cv.region_id, cv.court_type_id, cv.cluster_id,
        court_en.name AS court_name, venue_en.name AS venue_name, cv.is_case_management_location,
        cv.is_hearing_location, venue_cy.name AS welsh_venue_name, cv.is_temporary_location,
        cv.is_nightingale_court, cv.location_type, cv.parent_location, court_cy.name AS welsh_court_name,
-       addr_en.uprn, cv.venue_ou_code, cv.mrd_build_location_id, cv.mrd_venue_id, cv.service_url, cv.fact_url,
+       addr_en.uprn, cv.venue_ou_code, cv.mrd_build_location_id AS mrd_building_location_id, cv.mrd_venue_id, cv.service_url, cv.fact_url,
        ext_en.name::VARCHAR(80) AS external_short_name,
   ext_cy.name::VARCHAR(80) AS welsh_external_short_name, cv.service_code,
-        cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
-        dr_site_en.name AS district_registry_site_name,
+       cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
+       dr_site_en.name AS district_registry_site_name,
        dr_site_cy.name AS district_registry_welsh_site_name,
        dr_ext_en.name AS district_registry_external_short_name,
        dr_ext_cy.name AS district_registry_welsh_external_short_name,
