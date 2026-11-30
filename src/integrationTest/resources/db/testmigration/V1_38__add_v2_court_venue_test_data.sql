@@ -41,7 +41,7 @@ ON CONFLICT (mrd_venue_id, use_type) DO NOTHING;
 INSERT INTO court_venue_reference_code (mrd_venue_id, reference_code_type, reference_code)
 VALUES
     ('MRD-123456789', 'VENUE_OU_CODE', 'VOU123456')
-ON CONFLICT (mrd_venue_id, reference_code_type, reference_code) DO NOTHING;
+ON CONFLICT (mrd_venue_id, reference_code_type) DO NOTHING;
 
 INSERT INTO court_venue_url (mrd_venue_id, url_type, url)
 VALUES
