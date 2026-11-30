@@ -156,9 +156,14 @@ public class LrdCourtVenueResponse implements Serializable {
             this.epimmsId = courtVenue.getEpimmsId();
             this.serviceCode = courtVenue.getServiceCode();
             String ofp = courtVenue.getOpenForPublic();
-            if (ofp == null) { this.openForPublic = "NO"; }
-            else if ("Y".equalsIgnoreCase(ofp) || "YES".equalsIgnoreCase(ofp) || "TRUE".equalsIgnoreCase(ofp)) { this.openForPublic = "YES"; }
-            else { this.openForPublic = "NO"; }
+            if (ofp == null) {
+                this.openForPublic = "NO";
+            } else if ("Y".equalsIgnoreCase(ofp) || "YES".equalsIgnoreCase(ofp)
+                || "TRUE".equalsIgnoreCase(ofp)) {
+                this.openForPublic = "YES";
+            } else {
+                this.openForPublic = "NO";
+            }
             this.phoneNumber = courtVenue.getPhoneNumber();
             this.welshCourtAddress = courtVenue.getWelshCourtAddress();
             this.siteName = courtVenue.getSiteName();

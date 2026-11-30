@@ -12,12 +12,10 @@ import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenuesByServiceCodeResponse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenue;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueName;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueReferenceCode;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueRepository;
@@ -28,8 +26,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -43,7 +39,10 @@ import static org.apache.logging.log4j.util.Strings.isBlank;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COMMA;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_CLOSED;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_OPEN;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_MRD_VENUE_ID_PASSED;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_CASE_MANAGEMENT_LOCATION_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_CASE_MANAGEMENT_LOCATION_Y;
@@ -51,9 +50,6 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_HEARING_LOCATION_Y;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_TEMPORARY_LOCATION_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_TEMPORARY_LOCATION_Y;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_CLOSED;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_OPEN;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_MRD_VENUE_ID_PASSED;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_VENUE_ID_REGEX;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.NO_COURT_VENUES_FOUND;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.NO_COURT_VENUES_FOUND_FOR_CLUSTER_ID;
@@ -491,14 +487,16 @@ public class CourtVenueServiceImpl implements CourtVenueService {
         if (epimmsId.strip().equalsIgnoreCase(LocationRefConstants.ALL)) {
             return courtVenueV2Repository.findAllCourtVenues();
         }
-        List<String> epimsIdList = checkIfValidCsvIdentifiersAndReturnList(epimmsId, EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
+        List<String> epimsIdList = checkIfValidCsvIdentifiersAndReturnList(
+            epimmsId, EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
         if (isListContainsTextIgnoreCase(epimsIdList, LocationRefConstants.ALL)) {
             return courtVenueV2Repository.findAllCourtVenues();
         }
         checkForInvalidIdentifiersAndRemoveFromIdList(epimsIdList, ALPHA_NUMERIC_REGEX, log, loggingComponentName,
                                                       EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
         List<CourtVenueV2> courtVenues = courtVenueV2Repository.findByEpimsIdIn(epimsIdList);
-        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID, epimsIdList.toString());
+        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID,
+                                   epimsIdList.toString());
         return courtVenues;
     }
 
@@ -508,15 +506,18 @@ public class CourtVenueServiceImpl implements CourtVenueService {
             throw new InvalidRequestException(String.format(EXCEPTION_MSG_NO_VALID_MRD_VENUE_ID_PASSED, mrdVenueId));
         }
         List<CourtVenueV2> courtVenues = courtVenueV2Repository.findByMrdVenueId(trimmedMrdVenueId);
-        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_MRD_VENUE_ID, trimmedMrdVenueId);
+        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_MRD_VENUE_ID,
+                                   trimmedMrdVenueId);
         return courtVenues;
     }
 
-    private List<CourtVenueV2> retrieveV2ByEpimmsIdAndCourtType(String epimmsId, Integer courtTypeId, String serviceCode) {
+    private List<CourtVenueV2> retrieveV2ByEpimmsIdAndCourtType(String epimmsId, Integer courtTypeId,
+                                                                String serviceCode) {
         if (epimmsId.strip().equalsIgnoreCase(LocationRefConstants.ALL)) {
             throw new InvalidRequestException(String.format(EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED, epimmsId));
         }
-        List<String> epimsIdList = checkIfValidCsvIdentifiersAndReturnList(epimmsId, EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
+        List<String> epimsIdList = checkIfValidCsvIdentifiersAndReturnList(
+            epimmsId, EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
         if (isListContainsTextIgnoreCase(epimsIdList, LocationRefConstants.ALL)) {
             throw new InvalidRequestException(String.format(EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED, epimmsId));
         }
@@ -526,7 +527,8 @@ public class CourtVenueServiceImpl implements CourtVenueService {
         String serviceCodeValue = isNotBlank(serviceCode) ? serviceCode.toUpperCase() : null;
         List<CourtVenueV2> courtVenues = courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(
             epimsIdList, courtTypeIdValue, serviceCodeValue);
-        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID, epimsIdList.toString());
+        handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID,
+                                   epimsIdList.toString());
         return courtVenues;
     }
 
@@ -561,7 +563,8 @@ public class CourtVenueServiceImpl implements CourtVenueService {
         String courtStatusValue = requestParam.getCourtStatus();
         if (COURT_STATUS_OPEN.equalsIgnoreCase(courtStatusValue)
             || COURT_STATUS_CLOSED.equalsIgnoreCase(courtStatusValue)) {
-            predicates.add(cv -> courtStatusValue.equalsIgnoreCase(cv.getCourtStatusCode() != null ? cv.getCourtStatusCode() : cv.getCourtStatus()));
+            predicates.add(cv -> courtStatusValue.equalsIgnoreCase(
+                cv.getCourtStatusCode() != null ? cv.getCourtStatusCode() : cv.getCourtStatus()));
         }
         return input.stream().filter(predicates.stream().reduce(x -> true, Predicate::and)).toList();
     }
@@ -694,7 +697,8 @@ public class CourtVenueServiceImpl implements CourtVenueService {
     private List<LrdCourtVenueV2Response.Url> fallbackUrls(CourtVenueV2 courtVenue) {
         List<LrdCourtVenueV2Response.Url> urls = new ArrayList<>();
         if (StringUtils.isNotBlank(courtVenue.getServiceUrl())) {
-            urls.add(LrdCourtVenueV2Response.Url.builder().type(URL_TYPE_SERVICE).url(courtVenue.getServiceUrl()).build());
+            urls.add(LrdCourtVenueV2Response.Url.builder()
+                .type(URL_TYPE_SERVICE).url(courtVenue.getServiceUrl()).build());
         }
         if (StringUtils.isNotBlank(courtVenue.getFactUrl())) {
             urls.add(LrdCourtVenueV2Response.Url.builder().type(URL_TYPE_FACT).url(courtVenue.getFactUrl()).build());

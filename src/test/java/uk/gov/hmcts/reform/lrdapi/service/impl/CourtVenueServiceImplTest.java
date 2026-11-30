@@ -16,11 +16,11 @@ import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenuesByServiceCo
 import uk.gov.hmcts.reform.lrdapi.domain.Cluster;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtType;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenue;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueName;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueReferenceCode;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
@@ -243,7 +243,7 @@ class CourtVenueServiceImplTest {
             .courtType(getCourtType())
             .build();
 
-        CourtVenueV2 parentCourtVenue = CourtVenueV2.builder()
+        final CourtVenueV2 parentCourtVenue = CourtVenueV2.builder()
             .mrdVenueId("MRD-000436")
              .epimsId("100000")
             .build();

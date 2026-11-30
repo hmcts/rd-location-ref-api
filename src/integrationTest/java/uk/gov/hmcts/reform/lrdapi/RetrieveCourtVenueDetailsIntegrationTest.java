@@ -662,7 +662,8 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertNotNull(venueResponse.getCourtUse());
         assertThat(venueResponse.getCourtUse()).contains("HEARING");
         assertThat(venueResponse.getCourtUse()).contains("CASE_MANAGEMENT");
-        assertThat(venueResponse.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode).contains("VOU123456");
+        assertThat(venueResponse.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode)
+            .contains("VOU123456");
         assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://service.example.gov.uk");
         assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://fact.example.gov.uk");
     }
