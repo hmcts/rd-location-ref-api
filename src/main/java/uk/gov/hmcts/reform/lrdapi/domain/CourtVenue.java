@@ -34,7 +34,7 @@ import java.util.Optional;
 @Setter
 @Builder
 @EqualsAndHashCode
-@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epimms_id","service_code"}))
+@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epims_id","service_code"}))
 public class CourtVenue implements Serializable {
 
     @Column(name = "court_venue_id")
@@ -43,7 +43,7 @@ public class CourtVenue implements Serializable {
     @Column(name = "site_name")
     private String siteName;
 
-    @Column(name = "epimms_id")
+    @Column(name = "epims_id")
     private String epimmsId;
 
     @Column(name = "service_code")
