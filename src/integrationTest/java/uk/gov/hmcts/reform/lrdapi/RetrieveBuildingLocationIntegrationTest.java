@@ -365,7 +365,8 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
         } else if (ALL.equalsIgnoreCase(responseType)) {
             assertThat(response).hasSize(16).containsAnyElementsOf(getAllLocationResponse());
         } else {
-            assertThat(response).hasSize(4).hasSameElementsAs(getAllOpenLocationResponse());
+            assertThat(response).hasSize(4).usingRecursiveFieldByFieldElementComparator()
+                .containsExactlyInAnyOrderElementsOf(getAllOpenLocationResponse());
         }
     }
 
