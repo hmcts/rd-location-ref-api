@@ -21,7 +21,6 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Optional;
@@ -160,12 +159,6 @@ public class CourtVenueV2 implements Serializable {
 
     @Column(name = "appeal_centre_venue_id")
     private String appealCentreVenueId;
-
-    @Column(name = "effective_from_date")
-    private LocalDate effectiveFromDate;
-
-    @Column(name = "effective_to_date")
-    private LocalDate effectiveToDate;
 
     @Column(name = "mrd_created_time")
     private LocalDateTime mrdCreatedTime;

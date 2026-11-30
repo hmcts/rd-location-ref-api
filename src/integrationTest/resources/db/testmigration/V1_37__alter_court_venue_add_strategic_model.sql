@@ -28,8 +28,6 @@ ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS open_date DATE;
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS parent_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS effective_from_date DATE;
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS effective_to_date DATE;
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
 DO $$
@@ -397,9 +395,8 @@ SELECT site_en.name AS site_name, cv.region_id, cv.court_type_id, cv.cluster_id,
        addr_en.uprn, cv.venue_ou_code, cv.mrd_build_location_id, cv.mrd_venue_id, cv.service_url, cv.fact_url,
        ext_en.name::VARCHAR(80) AS external_short_name,
   ext_cy.name::VARCHAR(80) AS welsh_external_short_name, cv.service_code,
-       cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
-       cv.effective_from_date, cv.effective_to_date,
-       dr_site_en.name AS district_registry_site_name,
+        cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
+        dr_site_en.name AS district_registry_site_name,
        dr_site_cy.name AS district_registry_welsh_site_name,
        dr_ext_en.name AS district_registry_external_short_name,
        dr_ext_cy.name AS district_registry_welsh_external_short_name,

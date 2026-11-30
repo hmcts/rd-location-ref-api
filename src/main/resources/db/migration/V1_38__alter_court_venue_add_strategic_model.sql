@@ -26,8 +26,6 @@ END $$;
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_build_location_id VARCHAR(50);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS effective_from_date DATE;
-ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS effective_to_date DATE;
 
 DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
 DO $$
@@ -402,9 +400,8 @@ SELECT site_en.name AS site_name, cv.region_id, cv.court_type_id, cv.cluster_id,
        addr_en.uprn, cv.venue_ou_code, cv.mrd_build_location_id, cv.mrd_venue_id, cv.service_url, cv.fact_url,
        ext_en.name::VARCHAR(80) AS external_short_name,
        ext_cy.name::VARCHAR(80) AS welsh_external_short_name, cv.service_code,
-       cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
-       cv.effective_from_date, cv.effective_to_date,
-       dr_site_en.name AS district_registry_site_name,
+        cv.court_status_code, cv.district_registry_venue_id, cv.appeal_centre_venue_id,
+        dr_site_en.name AS district_registry_site_name,
        dr_site_cy.name AS district_registry_welsh_site_name,
        dr_ext_en.name AS district_registry_external_short_name,
        dr_ext_cy.name AS district_registry_welsh_external_short_name,
@@ -420,11 +417,11 @@ LEFT JOIN court_venue_use_mapping use_district_registry
 LEFT JOIN court_venue_use_mapping use_appeal_centre
     ON use_appeal_centre.mrd_venue_id = cv.mrd_venue_id
    AND use_appeal_centre.use_type = 'APPEAL_CENTRE'
-LEFT JOIN court_venue_court_venue_address addr_en
+LEFT JOIN court_venue_address addr_en
     ON addr_en.mrd_venue_id = cv.mrd_venue_id
    AND addr_en.address_type = 'MAILING'
    AND addr_en.language_code = 'EN'
-LEFT JOIN court_venue_court_venue_address addr_cy
+LEFT JOIN court_venue_address addr_cy
     ON addr_cy.mrd_venue_id = cv.mrd_venue_id
    AND addr_cy.address_type = 'MAILING'
    AND addr_cy.language_code = 'CY'
@@ -442,49 +439,49 @@ LEFT JOIN court_venue_contact_details breathing_space
    AND breathing_space.contact_type = 'BREATHING_SPACE'
 LEFT JOIN court_venue_name site_en
     ON site_en.mrd_venue_id = cv.mrd_venue_id
-   AND site_en.court_venue_court_name_type = 'SITE'
+   AND site_en.court_name_type = 'SITE'
    AND site_en.language_code = 'EN'
 LEFT JOIN court_venue_name site_cy
     ON site_cy.mrd_venue_id = cv.mrd_venue_id
-   AND site_cy.court_venue_court_name_type = 'SITE'
+   AND site_cy.court_name_type = 'SITE'
    AND site_cy.language_code = 'CY'
 LEFT JOIN court_venue_name court_en
     ON court_en.mrd_venue_id = cv.mrd_venue_id
-   AND court_en.court_venue_court_name_type = 'COURT'
+   AND court_en.court_name_type = 'COURT'
    AND court_en.language_code = 'EN'
 LEFT JOIN court_venue_name court_cy
     ON court_cy.mrd_venue_id = cv.mrd_venue_id
-   AND court_cy.court_venue_court_name_type = 'COURT'
+   AND court_cy.court_name_type = 'COURT'
    AND court_cy.language_code = 'CY'
 LEFT JOIN court_venue_name venue_en
     ON venue_en.mrd_venue_id = cv.mrd_venue_id
-   AND venue_en.court_venue_court_name_type = 'VENUE'
+   AND venue_en.court_name_type = 'VENUE'
    AND venue_en.language_code = 'EN'
 LEFT JOIN court_venue_name venue_cy
     ON venue_cy.mrd_venue_id = cv.mrd_venue_id
-   AND venue_cy.court_venue_court_name_type = 'VENUE'
+   AND venue_cy.court_name_type = 'VENUE'
    AND venue_cy.language_code = 'CY'
 LEFT JOIN court_venue_name ext_en
     ON ext_en.mrd_venue_id = cv.mrd_venue_id
-   AND ext_en.court_venue_court_name_type = 'EXTERNAL_SHORT'
+   AND ext_en.court_name_type = 'EXTERNAL_SHORT'
    AND ext_en.language_code = 'EN'
 LEFT JOIN court_venue_name ext_cy
     ON ext_cy.mrd_venue_id = cv.mrd_venue_id
-   AND ext_cy.court_venue_court_name_type = 'EXTERNAL_SHORT'
+   AND ext_cy.court_name_type = 'EXTERNAL_SHORT'
    AND ext_cy.language_code = 'CY'
 LEFT JOIN court_venue_name dr_site_en
     ON dr_site_en.mrd_venue_id = cv.mrd_venue_id
-   AND dr_site_en.court_venue_court_name_type = 'DISTRICT_REGISTRY_SITE'
+   AND dr_site_en.court_name_type = 'DISTRICT_REGISTRY_SITE'
    AND dr_site_en.language_code = 'EN'
 LEFT JOIN court_venue_name dr_site_cy
     ON dr_site_cy.mrd_venue_id = cv.mrd_venue_id
-   AND dr_site_cy.court_venue_court_name_type = 'DISTRICT_REGISTRY_SITE'
+   AND dr_site_cy.court_name_type = 'DISTRICT_REGISTRY_SITE'
    AND dr_site_cy.language_code = 'CY'
 LEFT JOIN court_venue_name dr_ext_en
     ON dr_ext_en.mrd_venue_id = cv.mrd_venue_id
-   AND dr_ext_en.court_venue_court_name_type = 'DISTRICT_REGISTRY_EXTERNAL_SHORT'
+   AND dr_ext_en.court_name_type = 'DISTRICT_REGISTRY_EXTERNAL_SHORT'
    AND dr_ext_en.language_code = 'EN'
 LEFT JOIN court_venue_name dr_ext_cy
     ON dr_ext_cy.mrd_venue_id = cv.mrd_venue_id
-   AND dr_ext_cy.court_venue_court_name_type = 'DISTRICT_REGISTRY_EXTERNAL_SHORT'
+   AND dr_ext_cy.court_name_type = 'DISTRICT_REGISTRY_EXTERNAL_SHORT'
    AND dr_ext_cy.language_code = 'CY';
