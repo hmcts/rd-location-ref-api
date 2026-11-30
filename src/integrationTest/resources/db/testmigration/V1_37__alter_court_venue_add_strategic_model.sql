@@ -46,6 +46,10 @@ UPDATE court_venue
 SET mrd_venue_id = NULL
 WHERE mrd_venue_id = '';
 
+UPDATE court_venue
+SET mrd_venue_id = 'MRD-' || court_venue_id
+WHERE mrd_venue_id IS NULL;
+
 DO $$
 BEGIN
     IF EXISTS (
@@ -224,6 +228,27 @@ CREATE TABLE IF NOT EXISTS use_type (
   CONSTRAINT use_type_pk PRIMARY KEY (use_type)
   );
 
+CREATE TABLE IF NOT EXISTS address_type (
+                                          address_type VARCHAR(64) NOT NULL,
+  address_type_desc VARCHAR(256),
+  address_type_desc_cy VARCHAR(256),
+  CONSTRAINT address_type_pk PRIMARY KEY (address_type)
+  );
+
+CREATE TABLE IF NOT EXISTS reference_code_type (
+                                                 reference_code_type VARCHAR(64) NOT NULL,
+  reference_code_desc VARCHAR(256),
+  reference_code_desc_cy VARCHAR(256),
+  CONSTRAINT reference_code_type_pk PRIMARY KEY (reference_code_type)
+  );
+
+CREATE TABLE IF NOT EXISTS url_type (
+                                      url_type VARCHAR(64) NOT NULL,
+  url_type_desc VARCHAR(256),
+  url_type_desc_cy VARCHAR(256),
+  CONSTRAINT url_type_pk PRIMARY KEY (url_type)
+  );
+
 INSERT INTO court_status (court_status_code, court_status_desc, court_status_desc_cy)
 VALUES
   ('OPEN', 'Open', 'Ar Agor'),
@@ -262,6 +287,41 @@ VALUES
   ON CONFLICT (use_type) DO UPDATE
 SET use_type_desc = EXCLUDED.use_type_desc,
     use_type_desc_cy = EXCLUDED.use_type_desc_cy;
+
+INSERT INTO court_name_type (court_name_type, court_name_type_desc, court_name_type_desc_cy)
+VALUES
+  ('SITE', 'Site', NULL),
+  ('COURT', 'Court', NULL),
+  ('VENUE', 'Venue', NULL),
+  ('EXTERNAL_SHORT', 'External Short', NULL),
+  ('DISTRICT_REGISTRY_SITE', 'District Registry Site', NULL),
+  ('DISTRICT_REGISTRY_EXTERNAL_SHORT', 'District Registry External Short', NULL)
+ON CONFLICT (court_name_type) DO UPDATE
+SET court_name_type_desc = EXCLUDED.court_name_type_desc,
+    court_name_type_desc_cy = EXCLUDED.court_name_type_desc_cy;
+
+INSERT INTO address_type (address_type, address_type_desc, address_type_desc_cy)
+VALUES
+  ('MAILING', 'Mailing Address', NULL)
+ON CONFLICT (address_type) DO UPDATE
+SET address_type_desc = EXCLUDED.address_type_desc,
+    address_type_desc_cy = EXCLUDED.address_type_desc_cy;
+
+INSERT INTO reference_code_type (reference_code_type, reference_code_desc, reference_code_desc_cy)
+VALUES
+  ('COURT_LOCATION_CODE', 'Court Location Code', NULL),
+  ('VENUE_OU_CODE', 'Venue OU Code', NULL)
+ON CONFLICT (reference_code_type) DO UPDATE
+SET reference_code_desc = EXCLUDED.reference_code_desc,
+    reference_code_desc_cy = EXCLUDED.reference_code_desc_cy;
+
+INSERT INTO url_type (url_type, url_type_desc, url_type_desc_cy)
+VALUES
+  ('SERVICE', 'Service URL', NULL),
+  ('FACT', 'FACT URL', NULL)
+ON CONFLICT (url_type) DO UPDATE
+SET url_type_desc = EXCLUDED.url_type_desc,
+    url_type_desc_cy = EXCLUDED.url_type_desc_cy;
 
 CREATE TABLE IF NOT EXISTS court_venue_name (
                                               mrd_venue_id VARCHAR(16) NOT NULL,
