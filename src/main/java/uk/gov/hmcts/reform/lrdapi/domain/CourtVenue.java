@@ -15,6 +15,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Immutable;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
@@ -22,17 +23,20 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+/**
+ * V1 court venue mapping. Kept for backward compatibility until V1 API is deprecated.
+ */
 @Entity(name = "court_venue")
+@Immutable
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor
 @Setter
 @Builder
 @EqualsAndHashCode
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"epimms_id","service_code"}))
+@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epimms_id","service_code"}))
 public class CourtVenue implements Serializable {
 
-    @Id
     @Column(name = "court_venue_id")
     private Long courtVenueId;
 
@@ -70,7 +74,7 @@ public class CourtVenue implements Serializable {
         insertable = false, updatable = false, nullable = false)
     private Cluster cluster;
 
-    private Boolean openForPublic;
+    private String openForPublic;
 
     private String courtAddress;
 
@@ -126,9 +130,10 @@ public class CourtVenue implements Serializable {
     @Column(name = "venue_ou_code")
     private String venueOuCode;
 
-    @Column(name = "mrd_building_location_id")
+    @Column(name = "mrd_build_location_id")
     private String mrdBuildingLocationId;
 
+    @Id
     @Column(name = "mrd_venue_id")
     private String mrdVenueId;
 
