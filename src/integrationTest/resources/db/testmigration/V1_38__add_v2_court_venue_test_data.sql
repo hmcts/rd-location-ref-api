@@ -12,7 +12,7 @@ SET welsh_court_name = 'Llys Sirol Caerdydd',
     district_registry_venue_id = null,
     appeal_centre_venue_id = null
 WHERE court_venue_id = 15
-  AND epimms_id = '123463';
+  AND epims_id = '123463';
 
 INSERT INTO court_venue_name (mrd_venue_id, court_name_type, language_code, name)
 VALUES

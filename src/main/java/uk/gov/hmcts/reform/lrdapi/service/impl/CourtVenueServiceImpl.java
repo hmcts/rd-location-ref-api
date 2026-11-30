@@ -467,7 +467,7 @@ public class CourtVenueServiceImpl implements CourtVenueService {
         } else if (isNotBlank(mrdVenueId)) {
             courtVenues = retrieveV2ByMrdVenueId(mrdVenueId);
         } else if (isNotEmpty(serviceCode)) {
-            courtVenues = courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimmsId(null, null,
+            courtVenues = courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null,
                                                                                           serviceCode.toUpperCase());
         } else if (isNotEmpty(courtTypeId)) {
             courtVenues = courtVenueV2Repository.findByCourtTypeId(courtTypeId.toString());
@@ -524,7 +524,7 @@ public class CourtVenueServiceImpl implements CourtVenueService {
                                                       EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
         String courtTypeIdValue = (courtTypeId != null) ? courtTypeId.toString() : null;
         String serviceCodeValue = isNotBlank(serviceCode) ? serviceCode.toUpperCase() : null;
-        List<CourtVenueV2> courtVenues = courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimmsId(
+        List<CourtVenueV2> courtVenues = courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(
             epimsIdList, courtTypeIdValue, serviceCodeValue);
         handleIfCourtVenuesV2Empty(() -> isEmpty(courtVenues), NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID, epimsIdList.toString());
         return courtVenues;

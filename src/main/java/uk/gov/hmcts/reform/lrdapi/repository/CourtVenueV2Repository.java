@@ -10,7 +10,7 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
 
     @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
-        + "where cv.epimmsId in (:epimmsIdList)")
+        + "where cv.epimsId in (:epimmsIdList)")
     List<CourtVenueV2> findByEpimsIdIn(List<String> epimmsIdList);
 
     @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
@@ -33,10 +33,10 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
              LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region
              where (:serviceCode is null or upper(cv.serviceCode) = :serviceCode)
              and (:courtTypeId is null or cv.courtTypeId = :courtTypeId)
-             and (:epimmsIdList is null or cv.epimmsId in (:epimmsIdList))
+             and (:epimmsIdList is null or cv.epimsId in (:epimmsIdList))
              and (:courtTypeId is not null or :epimmsIdList is not null)
              """)
-    List<CourtVenueV2> findByCourtTypeIdServiceCodeAndEpimmsId(List<String> epimmsIdList,
+    List<CourtVenueV2> findByCourtTypeIdServiceCodeAndEpimsId(List<String> epimmsIdList,
                                                                String courtTypeId,
                                                                String serviceCode);
 

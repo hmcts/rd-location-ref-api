@@ -1,4 +1,16 @@
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS court_status_code VARCHAR(32);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'court_venue' AND column_name = 'epims_id'
+    ) THEN
+        ALTER TABLE court_venue ADD COLUMN epims_id VARCHAR(16);
+    END IF;
+    UPDATE court_venue SET epims_id = epimms_id WHERE epims_id IS NULL;
+END $$;
+
 DO $$
 BEGIN
     IF EXISTS (
@@ -101,6 +113,14 @@ BEGIN
         SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_service_uq'
     ) THEN
         ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_service_uq UNIQUE (epimms_id, service_code);
+    END IF;
+END $$;
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'court_venue_epims_id_service_uq'
+    ) THEN
+        ALTER TABLE court_venue ADD CONSTRAINT court_venue_epims_id_service_uq UNIQUE (epims_id, service_code);
     END IF;
 END $$;
 

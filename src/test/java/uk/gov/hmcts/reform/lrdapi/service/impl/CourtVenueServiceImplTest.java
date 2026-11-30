@@ -303,7 +303,7 @@ class CourtVenueServiceImplTest {
     @Test
     void test_RetrieveCourtVenuesV2ByServiceCodeReturnsV2ResponseList() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimmsId(null, null, "AAA2")).thenReturn(venues);
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
@@ -313,12 +313,12 @@ class CourtVenueServiceImplTest {
         assertThat(courtVenueResponses).hasSize(1);
         assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
         assertThat(courtVenueResponses.get(0).getServiceCode()).isEqualTo("AAA2");
-        verify(courtVenueV2Repository, times(1)).findByCourtTypeIdServiceCodeAndEpimmsId(null, null, "AAA2");
+        verify(courtVenueV2Repository, times(1)).findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2");
     }
 
     @Test
     void test_RetrieveCourtVenuesV2ThrowsNotFoundWhenV2VenueLookupIsEmpty() {
-        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimmsId(null, null, "AAA2")).thenReturn(List.of());
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(List.of());
 
         assertThrows(ResourceNotFoundException.class, () ->
             courtVenueService.retrieveCourtVenueDetailsV2("", null, null, "AAA2", null, null, null,
