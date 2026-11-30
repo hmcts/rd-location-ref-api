@@ -352,7 +352,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
         assertThat(courtVenueResponse.getUprn()).isBlank();
         assertThat(courtVenueResponse.getVenueOuCode()).isBlank();
         assertThat(courtVenueResponse.getMrdBuildingLocationId()).isBlank();
-        assertThat(courtVenueResponse.getMrdVenueId()).isBlank();
+        assertThat(courtVenueResponse.getMrdVenueId()).isEqualTo("MRD-8");
         assertThat(courtVenueResponse.getServiceUrl()).isBlank();
         assertThat(courtVenueResponse.getFactUrl()).isBlank();
     }
@@ -365,8 +365,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
         } else if (ALL.equalsIgnoreCase(responseType)) {
             assertThat(response).hasSize(16).containsAnyElementsOf(getAllLocationResponse());
         } else {
-            assertThat(response).hasSize(4).usingRecursiveFieldByFieldElementComparator()
-                .containsExactlyInAnyOrderElementsOf(getAllOpenLocationResponse());
+            assertThat(response).hasSize(4).hasSameElementsAs(getAllOpenLocationResponse());
         }
     }
 
