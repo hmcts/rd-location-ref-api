@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.controllers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,11 +13,16 @@ import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
 @Slf4j
 public class LrdCourtVenueV2Controller {
 
-    @Value("${loggingComponentName}")
-    private String loggingComponentName;
+    private final String loggingComponentName;
+    private final CourtVenueService courtVenueService;
 
-    @Autowired
-    CourtVenueService courtVenueService;
+    public LrdCourtVenueV2Controller(
+        @Value("${loggingComponentName}") String loggingComponentName,
+        CourtVenueService courtVenueService
+    ) {
+        this.loggingComponentName = loggingComponentName;
+        this.courtVenueService = courtVenueService;
+    }
 
 
 }

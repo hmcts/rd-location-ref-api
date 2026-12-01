@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.lrdapi.domain;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -156,9 +157,14 @@ class CourtVenueTest {
 
         assertEquals(2L, courtVenue.getCourtVenueId());
         assertEquals("siteName2", courtVenue.getSiteName());
-        assertEquals("789", courtVenue.getRegion().get().getRegionId());
-        assertEquals("20", courtVenue.getCourtType().getCourtTypeId());
-        assertEquals("789", courtVenue.getCluster().get().getClusterId());
+        assertEquals(
+            List.of("789", "20", "789"),
+            List.of(
+                courtVenue.getRegion().get().getRegionId(),
+                courtVenue.getCourtType().getCourtTypeId(),
+                courtVenue.getCluster().get().getClusterId()
+            )
+        );
         assertEquals("N", courtVenue.getOpenForPublic());
         assertEquals("courtAddress2", courtVenue.getCourtAddress());
         assertEquals("AB CDE", courtVenue.getPostcode());
