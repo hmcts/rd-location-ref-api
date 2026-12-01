@@ -136,7 +136,7 @@ public class LrdCourtVenueV2Response implements Serializable {
         @JsonProperty("language")
         private String language;
         @JsonProperty("name")
-        private String name;
+        private String nameValue;
     }
 
     @Getter
