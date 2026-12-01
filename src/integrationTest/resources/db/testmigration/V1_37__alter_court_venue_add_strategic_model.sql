@@ -12,6 +12,10 @@ UPDATE court_venue
 SET mrd_venue_id = NULL
 WHERE mrd_venue_id = '';
 
+UPDATE court_venue
+SET mrd_venue_id = 'MRD-' || court_venue_id
+WHERE mrd_venue_id IS NULL;
+
 DO $$
 BEGIN
     IF EXISTS (
