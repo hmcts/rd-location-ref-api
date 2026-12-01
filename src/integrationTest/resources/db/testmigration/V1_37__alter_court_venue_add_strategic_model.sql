@@ -1,5 +1,8 @@
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS court_status_code VARCHAR(32);
 
+ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS epims_id VARCHAR(16);
+UPDATE court_venue SET epims_id = epimms_id WHERE epims_id IS NULL;
+
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS mrd_building_location_id VARCHAR(50);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS district_registry_venue_id VARCHAR(16);
 ALTER TABLE court_venue ADD COLUMN IF NOT EXISTS appeal_centre_venue_id VARCHAR(16);
