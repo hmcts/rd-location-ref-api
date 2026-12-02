@@ -117,7 +117,7 @@ public abstract class CourtVenueBase implements Serializable {
     @Column(name = "venue_ou_code")
     private String venueOuCode;
 
-    @Column(name = "mrd_build_location_id")
+    @Column(name = "mrd_building_location_id")
     private String mrdBuildingLocationId;
 
     @Id

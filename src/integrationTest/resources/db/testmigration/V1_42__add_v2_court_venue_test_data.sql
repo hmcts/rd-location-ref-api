@@ -2,7 +2,7 @@ UPDATE court_venue
 SET welsh_court_name = 'Llys Sirol Caerdydd',
     uprn = '100070123456',
     venue_ou_code = 'VOU123456',
-    mrd_build_location_id = 'MRD-BLD-385',
+    mrd_building_location_id = 'MRD-BLD-385',
     mrd_venue_id = 'MRD-123456789',
     service_url = 'https://service.example.gov.uk',
     fact_url = 'https://fact.example.gov.uk',
