@@ -74,7 +74,7 @@ public class CourtVenue implements Serializable {
         insertable = false, updatable = false, nullable = false)
     private Cluster cluster;
 
-    private String openForPublic;
+    private Boolean openForPublic;
 
     private String courtAddress;
 
@@ -130,7 +130,7 @@ public class CourtVenue implements Serializable {
     @Column(name = "venue_ou_code")
     private String venueOuCode;
 
-    @Column(name = "mrd_build_location_id")
+    @Column(name = "mrd_building_location_id")
     private String mrdBuildingLocationId;
 
     @Id
