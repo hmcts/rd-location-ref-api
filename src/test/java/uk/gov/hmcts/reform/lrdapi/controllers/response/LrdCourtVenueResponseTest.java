@@ -37,7 +37,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .serviceCode("ABA5")
             .siteName("Aberdeen Tribunal Hearing Centre 1")
-            .openForPublic(true)
+            .openForPublic(Boolean.TRUE)
             .region(region)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
@@ -65,7 +65,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals(true, courtVenueResponse.getOpenForPublic());
+        assertEquals("YES", courtVenueResponse.getOpenForPublic());
         assertNull(courtVenueResponse.getClusterId());
         assertNull(courtVenueResponse.getClusterName());
         assertEquals(region.getRegionId(), courtVenueResponse.getRegionId());
@@ -115,7 +115,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .siteName("Aberdeen Tribunal Hearing Centre 1")
             .serviceCode("AAA6")
-            .openForPublic(false)
+            .openForPublic(Boolean.FALSE)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
             .cluster(cluster)
@@ -143,7 +143,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals(false, courtVenueResponse.getOpenForPublic());
+        assertEquals("NO", courtVenueResponse.getOpenForPublic());
         assertEquals(cluster.getClusterId(), courtVenueResponse.getClusterId());
         assertEquals(cluster.getClusterName(), courtVenueResponse.getClusterName());
         assertNull(courtVenueResponse.getRegion());
@@ -196,7 +196,7 @@ class LrdCourtVenueResponseTest {
         courtVenue.setRegion(region);
         courtVenue.setCourtType(courtType);
         courtVenue.setCluster(cluster);
-        courtVenue.setOpenForPublic(true);
+        courtVenue.setOpenForPublic(Boolean.TRUE);
         courtVenue.setCourtAddress("courtAddress");
         courtVenue.setPostcode("AB EYZ");
         courtVenue.setPhoneNumber("122324234");
