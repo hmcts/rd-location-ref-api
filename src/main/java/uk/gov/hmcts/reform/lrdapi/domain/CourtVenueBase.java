@@ -61,7 +61,7 @@ public abstract class CourtVenueBase implements Serializable {
         insertable = false, updatable = false, nullable = false)
     private Cluster cluster;
 
-    private String openForPublic;
+    private Boolean openForPublic;
 
     private String courtAddress;
 

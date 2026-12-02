@@ -50,7 +50,7 @@ public class LrdCourtVenueResponse implements Serializable {
     private String clusterName;
 
     @JsonProperty("open_for_public")
-    private String openForPublic;
+    private Boolean openForPublic;
 
     @JsonProperty("court_address")
     private String courtAddress;
@@ -155,7 +155,7 @@ public class LrdCourtVenueResponse implements Serializable {
             this.dxAddress = courtVenue.getDxAddress();
             this.epimmsId = courtVenue.getEpimmsId();
             this.serviceCode = courtVenue.getServiceCode();
-            this.openForPublic = "Y".equalsIgnoreCase(courtVenue.getOpenForPublic()) ? "YES" : "NO";
+            this.openForPublic = courtVenue.getOpenForPublic();
             this.phoneNumber = courtVenue.getPhoneNumber();
             this.welshCourtAddress = courtVenue.getWelshCourtAddress();
             this.siteName = courtVenue.getSiteName();

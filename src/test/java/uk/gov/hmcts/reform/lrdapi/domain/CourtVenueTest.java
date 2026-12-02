@@ -37,7 +37,7 @@ class CourtVenueTest {
         courtVenue.setRegion(region);
         courtVenue.setCourtType(courtType);
         courtVenue.setCluster(cluster);
-        courtVenue.setOpenForPublic("Y");
+        courtVenue.setOpenForPublic(true);
         courtVenue.setCourtAddress("courtAddress");
         courtVenue.setPostcode("AB EYZ");
         courtVenue.setPhoneNumber("122324234");
@@ -66,7 +66,7 @@ class CourtVenueTest {
         assertEquals(region, courtVenue.getRegion().get());
         assertEquals(courtType, courtVenue.getCourtType());
         assertEquals(cluster, courtVenue.getCluster().get());
-        assertEquals("Y", courtVenue.getOpenForPublic());
+        assertEquals(true, courtVenue.getOpenForPublic());
         assertEquals("courtAddress",courtVenue.getCourtAddress());
         assertEquals("AB EYZ",courtVenue.getPostcode());
         assertEquals("122324234",courtVenue.getPhoneNumber());
@@ -129,7 +129,7 @@ class CourtVenueTest {
             .region(region)
             .courtType(courtType)
             .cluster(cluster)
-            .openForPublic("N")
+            .openForPublic(false)
             .courtAddress("courtAddress2")
             .postcode("AB CDE")
             .phoneNumber("987654321")
@@ -165,7 +165,7 @@ class CourtVenueTest {
                 courtVenue.getCluster().get().getClusterId()
             )
         );
-        assertEquals("N", courtVenue.getOpenForPublic());
+        assertEquals(false, courtVenue.getOpenForPublic());
         assertEquals("courtAddress2", courtVenue.getCourtAddress());
         assertEquals("AB CDE", courtVenue.getPostcode());
         assertEquals("987654321", courtVenue.getPhoneNumber());
