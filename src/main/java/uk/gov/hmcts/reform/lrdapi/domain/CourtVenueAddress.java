@@ -22,7 +22,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
-@IdClass(CourtVenueAddress.CourtVenueAddressId.class)
+@IdClass(CourtVenueTypeLanguageId.class)
 public class CourtVenueAddress implements Serializable {
 
     @Id
@@ -46,14 +46,4 @@ public class CourtVenueAddress implements Serializable {
     @Column(name = "uprn")
     private String uprn;
 
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @EqualsAndHashCode
-    public static class CourtVenueAddressId implements Serializable {
-        private String mrdVenueId;
-        private String type;
-        private String language;
-    }
 }

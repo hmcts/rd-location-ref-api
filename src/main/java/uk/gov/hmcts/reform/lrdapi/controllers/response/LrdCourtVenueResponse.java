@@ -50,7 +50,7 @@ public class LrdCourtVenueResponse implements Serializable {
     private String clusterName;
 
     @JsonProperty("open_for_public")
-    private String openForPublic;
+    private Boolean openForPublic;
 
     @JsonProperty("court_address")
     private String courtAddress;

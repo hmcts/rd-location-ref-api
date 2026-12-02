@@ -122,7 +122,7 @@ public class LrdCourtVenueV2Response implements Serializable {
         @JsonProperty("type")
         private String type;
         @JsonProperty("url")
-        private String url;
+        private String urlValue;
     }
 
     @Getter
@@ -136,7 +136,7 @@ public class LrdCourtVenueV2Response implements Serializable {
         @JsonProperty("language")
         private String language;
         @JsonProperty("name")
-        private String name;
+        private String nameValue;
     }
 
     @Getter
@@ -148,7 +148,7 @@ public class LrdCourtVenueV2Response implements Serializable {
         @JsonProperty("type")
         private String type;
         @JsonProperty("address")
-        private String address;
+        private String addressValue;
         @JsonProperty("post_code")
         private String postCode;
         @JsonProperty("uprn")
