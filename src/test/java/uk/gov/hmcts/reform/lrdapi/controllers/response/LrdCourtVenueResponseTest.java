@@ -37,7 +37,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .serviceCode("ABA5")
             .siteName("Aberdeen Tribunal Hearing Centre 1")
-            .openForPublic("Y")
+            .openForPublic(true)
             .region(region)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
@@ -65,7 +65,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals("YES", courtVenueResponse.getOpenForPublic());
+        assertEquals(true, courtVenueResponse.getOpenForPublic());
         assertNull(courtVenueResponse.getClusterId());
         assertNull(courtVenueResponse.getClusterName());
         assertEquals(region.getRegionId(), courtVenueResponse.getRegionId());
@@ -115,7 +115,7 @@ class LrdCourtVenueResponseTest {
             .courtType(courtType)
             .siteName("Aberdeen Tribunal Hearing Centre 1")
             .serviceCode("AAA6")
-            .openForPublic("N")
+            .openForPublic(false)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
             .cluster(cluster)
@@ -143,7 +143,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals("NO", courtVenueResponse.getOpenForPublic());
+        assertEquals(false, courtVenueResponse.getOpenForPublic());
         assertEquals(cluster.getClusterId(), courtVenueResponse.getClusterId());
         assertEquals(cluster.getClusterName(), courtVenueResponse.getClusterName());
         assertNull(courtVenueResponse.getRegion());
@@ -196,7 +196,7 @@ class LrdCourtVenueResponseTest {
         courtVenue.setRegion(region);
         courtVenue.setCourtType(courtType);
         courtVenue.setCluster(cluster);
-        courtVenue.setOpenForPublic("Y");
+        courtVenue.setOpenForPublic(true);
         courtVenue.setCourtAddress("courtAddress");
         courtVenue.setPostcode("AB EYZ");
         courtVenue.setPhoneNumber("122324234");

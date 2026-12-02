@@ -2,17 +2,17 @@ UPDATE court_venue
 SET welsh_court_name = 'Llys Sirol Caerdydd',
     uprn = '100070123456',
     venue_ou_code = 'VOU123456',
-    mrd_build_location_id = 'MRD-BLD-385',
+    mrd_building_location_id = 'MRD-BLD-385',
     mrd_venue_id = 'MRD-123456789',
     service_url = 'https://service.example.gov.uk',
     fact_url = 'https://fact.example.gov.uk',
     court_status_code = 'OPEN',
-    open_date = '2021-07-05',
-    parent_id = null,
+    court_open_date = '2021-07-05',
+    parent_venue_id = null,
     district_registry_venue_id = null,
     appeal_centre_venue_id = null
 WHERE court_venue_id = 15
-  AND epims_id = '123463';
+  AND epimms_id = '123463';
 
 INSERT INTO court_venue_name (mrd_venue_id, court_name_type, language_code, name)
 VALUES
@@ -41,7 +41,7 @@ ON CONFLICT (mrd_venue_id, use_type) DO NOTHING;
 INSERT INTO court_venue_reference_code (mrd_venue_id, reference_code_type, reference_code)
 VALUES
     ('MRD-123456789', 'VENUE_OU_CODE', 'VOU123456')
-ON CONFLICT (mrd_venue_id, reference_code_type, reference_code) DO NOTHING;
+ON CONFLICT (mrd_venue_id, reference_code_type) DO NOTHING;
 
 INSERT INTO court_venue_url (mrd_venue_id, url_type, url)
 VALUES
