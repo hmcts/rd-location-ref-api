@@ -10,7 +10,8 @@ DROP VIEW IF EXISTS rdlocationreport.vw_court_venue;
 
 UPDATE court_venue
 SET mrd_venue_id = NULL
-WHERE mrd_venue_id = '';
+WHERE mrd_venue_id IS NOT NULL
+  AND BTRIM(mrd_venue_id) = '';
 
 DO $$
 BEGIN
@@ -19,7 +20,7 @@ BEGIN
         FROM court_venue
         WHERE mrd_venue_id IS NULL
     ) THEN
-        RAISE EXCEPTION 'Cannot make mrd_venue_id primary key: null values exist';
+        RAISE EXCEPTION 'Cannot make mrd_venue_id primary key: null or blank values exist';
 END IF;
 
     IF EXISTS (
