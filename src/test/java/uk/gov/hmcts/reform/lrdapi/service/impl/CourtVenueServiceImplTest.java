@@ -234,7 +234,7 @@ class CourtVenueServiceImplTest {
             .serviceCode("AAA5")
             .courtStatusCode("OPEN")
             .courtOpenDate(LocalDate.of(2018, 4, 1).atStartOfDay())
-            .openForPublic("Y")
+            .openForPublic(true)
             .dxAddress("HAGRD354")
             .regionId("5")
             .clusterId("1")
@@ -296,7 +296,7 @@ class CourtVenueServiceImplTest {
         assertThat(response.getContacts()).hasSize(2);
         assertThat(response.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode)
             .contains("venue-ou-code");
-        assertThat(response.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl)
+        assertThat(response.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrlValue)
             .contains("https://service.example.gov.uk", "https://fact.example.gov.uk");
     }
 
@@ -363,7 +363,7 @@ class CourtVenueServiceImplTest {
                 .courtVenueId(5L)
                  .epimmsId("123")
                 .courtType(getCourtType())
-                .openForPublic("Y")
+                .openForPublic(true)
                 .mrdBuildingLocationId("MRD-BLD-38")
                 .mrdVenueId("MRD-000123")
                 .build(),
@@ -371,7 +371,7 @@ class CourtVenueServiceImplTest {
                 .courtVenueId(6L)
                  .epimmsId("456")
                 .courtType(getCourtType())
-                .openForPublic("Y")
+                .openForPublic(true)
                 .mrdBuildingLocationId("MRD-BLD-3851")
                 .mrdVenueId("MRD-000456")
                 .build()
@@ -397,7 +397,7 @@ class CourtVenueServiceImplTest {
                 .courtVenueId(5L)
                  .epimmsId("123")
                 .courtType(getCourtType())
-                .openForPublic("Y")
+                .openForPublic(true)
                 .courtStatus("Open")
                 .mrdVenueId("MRD-000123")
                 .build(),
@@ -405,7 +405,7 @@ class CourtVenueServiceImplTest {
                 .courtVenueId(6L)
                  .epimmsId("456")
                 .courtType(getCourtType())
-                .openForPublic("Y")
+                .openForPublic(true)
                 .courtStatus("Closed")
                 .mrdVenueId("MRD-000456")
                 .build()

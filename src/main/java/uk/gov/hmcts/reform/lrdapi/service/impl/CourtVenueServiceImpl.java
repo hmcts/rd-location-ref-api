@@ -614,7 +614,7 @@ public class CourtVenueServiceImpl implements CourtVenueService {
 
         List<LrdCourtVenueV2Response.Url> urls = courtVenue.getUrls().stream()
             .filter(u -> StringUtils.isNotBlank(u.getType()) && StringUtils.isNotBlank(u.getUrl()))
-            .map(u -> LrdCourtVenueV2Response.Url.builder().type(u.getType()).url(u.getUrl()).build())
+            .map(u -> LrdCourtVenueV2Response.Url.builder().type(u.getType()).urlValue(u.getUrl()).build())
             .toList();
         if (urls.isEmpty()) {
             urls = fallbackUrls(courtVenue);
@@ -635,7 +635,7 @@ public class CourtVenueServiceImpl implements CourtVenueService {
             .courtStatusDescriptionCy(courtStatus != null ? courtStatus.getCourtStatusDescCy() : null)
             .openDate(courtVenue.getCourtOpenDate().map(date -> date.toLocalDate().toString()).orElse(null))
             .closedDate(courtVenue.getClosedDate().map(date -> date.toLocalDate().toString()).orElse(null))
-            .openForPublic(toOpenForPublicBoolean(courtVenue.getOpenForPublic()))
+            .openForPublic(courtVenue.getOpenForPublic())
             .dxAddress(courtVenue.getDxAddress())
             .regionId(courtVenue.getRegionId())
             .regionName(region != null ? region.getDescription() : null)
@@ -655,13 +655,6 @@ public class CourtVenueServiceImpl implements CourtVenueService {
             .addresses(courtVenue.getAddresses().stream().map(this::toAddressResponse).toList())
             .contacts(courtVenue.getContacts().stream().map(this::toContactResponse).toList())
             .build();
-    }
-
-    private Boolean toOpenForPublicBoolean(String value) {
-        if (StringUtils.isBlank(value)) {
-            return null;
-        }
-        return "Y".equalsIgnoreCase(value) || "YES".equalsIgnoreCase(value) || "TRUE".equalsIgnoreCase(value);
     }
 
     private List<String> fallbackCourtUse(CourtVenueV2 courtVenue) {
@@ -698,10 +691,11 @@ public class CourtVenueServiceImpl implements CourtVenueService {
         List<LrdCourtVenueV2Response.Url> urls = new ArrayList<>();
         if (StringUtils.isNotBlank(courtVenue.getServiceUrl())) {
             urls.add(LrdCourtVenueV2Response.Url.builder()
-                .type(URL_TYPE_SERVICE).url(courtVenue.getServiceUrl()).build());
+                .type(URL_TYPE_SERVICE).urlValue(courtVenue.getServiceUrl()).build());
         }
         if (StringUtils.isNotBlank(courtVenue.getFactUrl())) {
-            urls.add(LrdCourtVenueV2Response.Url.builder().type(URL_TYPE_FACT).url(courtVenue.getFactUrl()).build());
+            urls.add(LrdCourtVenueV2Response.Url.builder()
+                .type(URL_TYPE_FACT).urlValue(courtVenue.getFactUrl()).build());
         }
         return urls;
     }
@@ -715,12 +709,12 @@ public class CourtVenueServiceImpl implements CourtVenueService {
 
     private LrdCourtVenueV2Response.Name toNameResponse(CourtVenueName name) {
         return LrdCourtVenueV2Response.Name.builder()
-            .type(name.getType()).language(name.getLanguage()).name(name.getName()).build();
+            .type(name.getType()).language(name.getLanguage()).nameValue(name.getName()).build();
     }
 
     private LrdCourtVenueV2Response.Address toAddressResponse(CourtVenueAddress address) {
         return LrdCourtVenueV2Response.Address.builder()
-            .type(address.getType()).address(address.getAddress()).postCode(address.getPostCode())
+            .type(address.getType()).addressValue(address.getAddress()).postCode(address.getPostCode())
             .uprn(address.getUprn()).language(address.getLanguage()).build();
     }
 

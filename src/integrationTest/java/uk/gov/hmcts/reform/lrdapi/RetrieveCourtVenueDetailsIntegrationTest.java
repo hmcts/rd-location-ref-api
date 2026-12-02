@@ -653,7 +653,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertEquals("AAA6", venueResponse.getServiceCode());
         assertEquals("OPEN", venueResponse.getCourtStatusCode());
         assertEquals(Boolean.TRUE, venueResponse.getOpenForPublic());
-        assertThat(venueResponse.getNames()).extracting(LrdCourtVenueV2Response.Name::getName)
+        assertThat(venueResponse.getNames()).extracting(LrdCourtVenueV2Response.Name::getNameValue)
             .contains("Aberdeen Tribunal Hearing Centre 7", "ABERDEEN TRIBUNAL HEARING CENTRE 23");
         assertThat(venueResponse.getAddresses()).extracting(LrdCourtVenueV2Response.Address::getPostCode)
             .contains("AB11 1TY");
@@ -664,8 +664,10 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertThat(venueResponse.getCourtUse()).contains("CASE_MANAGEMENT");
         assertThat(venueResponse.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode)
             .contains("VOU123456");
-        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://service.example.gov.uk");
-        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrl).contains("https://fact.example.gov.uk");
+        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrlValue)
+            .contains("https://service.example.gov.uk");
+        assertThat(venueResponse.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrlValue)
+            .contains("https://fact.example.gov.uk");
     }
 
     @Test

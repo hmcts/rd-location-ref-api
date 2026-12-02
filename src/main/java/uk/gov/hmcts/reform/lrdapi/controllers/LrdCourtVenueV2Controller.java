@@ -34,6 +34,7 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenue
     path = "/refdata/location/v2/court-venues"
 )
 @RestController
+@Slf4j
 public class LrdCourtVenueV2Controller {
 
     @Value("${loggingComponentName}")
