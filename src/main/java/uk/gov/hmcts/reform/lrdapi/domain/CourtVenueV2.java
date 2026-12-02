@@ -28,12 +28,12 @@ import java.util.Set;
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @Table(name = "court_venue", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"epims_id","service_code"}),
+    @UniqueConstraint(columnNames = {"epimms_id","service_code"}),
     @UniqueConstraint(columnNames = {"mrd_venue_id"})
 })
 public class CourtVenueV2 extends CourtVenueBase {
 
-    @Column(name = "epims_id")
+    @Column(name = "epimms_id")
     private String epimsId;
 
     @Column(name = "court_status_code")

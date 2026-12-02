@@ -82,7 +82,7 @@ public class BuildingLocation implements Serializable {
     private String address;
 
     @OneToMany(targetEntity = CourtVenue.class)
-    @JoinColumn(name = "epims_id", referencedColumnName = "epimms_id")
+    @JoinColumn(name = "epimms_id", referencedColumnName = "epimms_id")
     @Builder.Default
     private Set<CourtVenue> courtVenues = new HashSet<>();
 

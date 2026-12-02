@@ -21,10 +21,10 @@ import org.hibernate.annotations.Immutable;
 @Setter
 @SuperBuilder
 @EqualsAndHashCode(callSuper = true)
-@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epims_id","service_code"}))
+@Table(name = "court_venue", uniqueConstraints = @UniqueConstraint(columnNames = {"epimms_id","service_code"}))
 public class CourtVenue extends CourtVenueBase {
 
-    @Column(name = "epims_id")
+    @Column(name = "epimms_id")
     private String epimmsId;
 
 }
