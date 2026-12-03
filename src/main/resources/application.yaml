@@ -45,6 +45,10 @@ spring:
             client-secret: ${LOCATION_REF_API_S2S_SECRET:}
   jackson:
     date-format: yyyy-MM-dd
+    # Temporary bridge (owner: rd-location-ref-api). Aligns some Jackson 3 feature defaults with Boot 3.
+    # Does not revive ignored Jackson 2 databind annotations.
+    # Remove after integration + functional/AAT golden field asserts pass on Jackson 3 paths.
+    use-jackson2-defaults: true
   flyway:
     enabled: true
     locations: ${LOCATIONS_DB:classpath:db/migration,classpath:db/postgres}

@@ -23,6 +23,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @Slf4j
 public class LrdApiClient {
 
+    // Temporary Jackson 2 helper for unused parseJson only. HTTP decode uses Rest Assured's
+    // Jackson 2 ObjectMapper (Serenity/RA bridge). Remove when functional stack moves to Jackson 3.
     private static final ObjectMapper mapper = new ObjectMapper();
 
     private static final String SERVICE_HEADER = "ServiceAuthorization";
