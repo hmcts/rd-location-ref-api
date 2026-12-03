@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +12,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdBuildingLocationBySearchResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdBuildingLocationResponse;
@@ -39,7 +39,7 @@ public class LrdApiClient {
 
     private static  String JWT_TOKEN = null;
     private final Integer lrdApiPort;
-    private final ObjectMapper objectMapper = getObjectMapper();
+    private final JsonMapper objectMapper = getObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
 
     private String baseUrl;

@@ -2,7 +2,11 @@ package uk.gov.hmcts.reform.lrdapi.security;
 
 import io.restassured.specification.RequestSpecification;
 import net.serenitybdd.rest.SerenityRest;
+import org.springframework.http.HttpHeaders;
 import uk.gov.hmcts.reform.lrdapi.LrdAuthorizationEnabledIntegrationTest;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class BaseSecurityIntegrationTest extends LrdAuthorizationEnabledIntegrationTest {
 
@@ -17,7 +21,17 @@ public class BaseSecurityIntegrationTest extends LrdAuthorizationEnabledIntegrat
             boolean expired) {
         return SerenityRest.given()
             .baseUri(testApplicationServer.getBaseUrl())
-            .headers(getHttpHeaders(issuer, expired, null, "lrd-admin"));
+            .headers(toHeaderMap(getHttpHeaders(issuer, expired, null, "lrd-admin")));
+    }
+
+    private static Map<String, String> toHeaderMap(HttpHeaders headers) {
+        Map<String, String> map = new LinkedHashMap<>();
+        headers.forEach((name, values) -> {
+            if (values != null && !values.isEmpty()) {
+                map.put(name, values.get(0));
+            }
+        });
+        return map;
     }
 
     protected RequestSpecification unexpiredJwt(String issuer) {

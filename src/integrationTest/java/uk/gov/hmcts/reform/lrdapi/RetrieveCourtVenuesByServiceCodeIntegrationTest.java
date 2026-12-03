@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.json.JSONException;
@@ -11,6 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenuesByServiceCodeResponse;
@@ -113,7 +113,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
         assertThat(response.getCourtTypeId()).isEqualTo("17");
         assertThat(response.getCourtType()).isEqualTo("Employment Tribunal");
         assertThat(response.getWelshCourtType()).isNull();
-        ObjectMapper objectMapper = new ObjectMapper();
+        JsonMapper objectMapper = getObjectMapper();
         String actual = objectMapper.writeValueAsString(response.getCourtVenues());
         String expected = objectMapper.writeValueAsString(expectedCourtVenueResponses);
         JSONAssert.assertEquals(expected, actual, JSONCompareMode.LENIENT);

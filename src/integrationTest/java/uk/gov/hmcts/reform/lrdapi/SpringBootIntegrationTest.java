@@ -1,7 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +9,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import tools.jackson.databind.json.JsonMapper;
+import uk.gov.hmcts.reform.lrdapi.config.JacksonMapperSupport;
 import uk.gov.hmcts.reform.lrdapi.util.TestApplicationServer;
 import uk.gov.hmcts.reform.lrdapi.wiremock.WireMockContextInitializer;
 
@@ -27,10 +27,10 @@ public abstract class SpringBootIntegrationTest {
     @Autowired
     protected TestApplicationServer testApplicationServer;
 
-    public static ObjectMapper getObjectMapper() {
-
-        return new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
+    /**
+     * Same Jackson 3 settings as {@link uk.gov.hmcts.reform.lrdapi.config.JacksonConfiguration}.
+     */
+    public static JsonMapper getObjectMapper() {
+        return JacksonMapperSupport.createJsonMapper();
     }
 }
