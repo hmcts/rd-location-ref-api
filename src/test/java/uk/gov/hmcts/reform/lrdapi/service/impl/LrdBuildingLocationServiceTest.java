@@ -427,7 +427,7 @@ class LrdBuildingLocationServiceTest {
         CourtVenue courtVenue = CourtVenue.builder()
             .courtVenueId(1L)
             .courtType(courtType)
-            .openForPublic(Boolean.TRUE)
+            .openForPublic(true)
             .build();
 
         locations.add(BuildingLocation.builder()
@@ -487,4 +487,3 @@ class LrdBuildingLocationServiceTest {
         return region;
     }
 }
-
