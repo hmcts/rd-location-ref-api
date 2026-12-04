@@ -56,6 +56,9 @@ class CourtVenueServiceImplTest {
     @InjectMocks
     CourtVenueServiceImpl courtVenueService;
 
+    @InjectMocks
+    CourtVenueV2ServiceImpl courtVenueV2Service;
+
     @Mock
     CourtTypeServiceAssocRepository courtTypeServiceAssocRepository;
     @Mock
@@ -210,17 +213,17 @@ class CourtVenueServiceImplTest {
     }
 
     @Test
-    void test_RetrieveCourtVenuesByMrdVenueId() {
+    void test_RetrieveCourtVenuesByMrdVenueIds() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByMrdVenueId(anyString())).thenReturn(venues);
+        when(courtVenueV2Repository.findByMrdVenueIdIn(anyList())).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
-            courtVenueService
-                .retrieveCourtVenueDetailsV2("", " 765 ", null, null, null, null, null,
-                                             false, courtVenueRequestParam);
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2("", " MRD-CRT-0123, MRD-CRT-0456 ", null, null, null,
+                                             null, false, courtVenueRequestParam);
 
-        verify(courtVenueV2Repository, times(1)).findByMrdVenueId("765");
+        verify(courtVenueV2Repository).findByMrdVenueIdIn(List.of("MRD-CRT-0123", "MRD-CRT-0456"));
         assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
     }
 
@@ -277,7 +280,7 @@ class CourtVenueServiceImplTest {
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(List.of(courtVenue));
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
-            courtVenueService.retrieveCourtVenueDetailsV2("815833", null, null, null, null, null, null,
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("815833", null, null, null, null, null,
                                                           false, courtVenueRequestParam);
 
         LrdCourtVenueV2Response response = courtVenueResponses.get(0);
@@ -301,19 +304,53 @@ class CourtVenueServiceImplTest {
     }
 
     @Test
+    void test_RetrieveCourtVenuesV2ByCsvEpimsIdsAndServiceCode() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(
+            List.of("815833", "100000"), null, "AAA5"
+        )).thenReturn(venues);
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            "815833, 100000", null, "AAA5", null, null, null, true, courtVenueRequestParam);
+
+        assertThat(responses).isNotEmpty();
+        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(
+            List.of("815833", "100000"), null, "AAA5");
+    }
+
+    @Test
     void test_RetrieveCourtVenuesV2ByServiceCodeReturnsV2ResponseList() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
         when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
-            courtVenueService.retrieveCourtVenueDetailsV2("", null, null, "AAA2", null, null, null,
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
                                                           false, courtVenueRequestParam);
 
         assertThat(courtVenueResponses).hasSize(1);
         assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
         assertThat(courtVenueResponses.get(0).getServiceCode()).isEqualTo("AAA2");
-        verify(courtVenueV2Repository, times(1)).findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2");
+        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2");
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2FiltersByUseMappingCodes() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByMrdVenueIdIn(List.of("MRD-CRT-0123"))).thenReturn(venues);
+        when(courtVenueV2Repository.findMrdVenueIdsByUseMappingCodes(anyList(), anyList()))
+            .thenReturn(List.of("765"));
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+        CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
+        requestParam.setUseMappingCodes("HEARING,DISTRICT_REGISTRY");
+
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            "", "MRD-CRT-0123", null, null, null, null, false, requestParam);
+
+        assertThat(responses).hasSize(1);
+        verify(courtVenueV2Repository).findMrdVenueIdsByUseMappingCodes(
+            List.of("765"), List.of("HEARING", "DISTRICT_REGISTRY"));
     }
 
     @Test
@@ -321,17 +358,17 @@ class CourtVenueServiceImplTest {
         when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(List.of());
 
         assertThrows(ResourceNotFoundException.class, () ->
-            courtVenueService.retrieveCourtVenueDetailsV2("", null, null, "AAA2", null, null, null,
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
                                                           false, courtVenueRequestParam));
     }
 
     @Test
-    void test_RetrieveCourtVenuesByMrdVenueId_InvalidValue() {
-        assertThrows(InvalidRequestException.class, () -> courtVenueService
-            .retrieveCourtVenueDetailsV2("", "{765}", null, null, null, null, null,
+    void test_RetrieveCourtVenuesByMrdVenueIds_InvalidValue() {
+        assertThrows(InvalidRequestException.class, () -> courtVenueV2Service
+            .retrieveCourtVenueDetailsV2("", "{765}", null, null, null, null,
                                          false, courtVenueRequestParam));
 
-        verify(courtVenueV2Repository, times(0)).findByMrdVenueId(anyString());
+        verify(courtVenueV2Repository, times(0)).findByMrdVenueIdIn(anyList());
     }
 
     @Test
@@ -376,14 +413,14 @@ class CourtVenueServiceImplTest {
                 .mrdVenueId("MRD-000456")
                 .build()
         );
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-38");
         List<CourtVenueV2> v2Venues = courtVenues.stream().map(this::toCourtVenueV2).toList();
-        when(courtVenueV2Repository.findAllCourtVenues()).thenReturn(v2Venues);
+        when(courtVenueV2Repository.findByMrdBuildingLocationId("MRD-BLD-38"))
+            .thenReturn(List.of(v2Venues.get(0)));
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
-            courtVenueService
-                .retrieveCourtVenueDetailsV2(null, null, null, null, null, null, null,
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2(null, null, null, null, null, "MRD-BLD-38",
                                              false, courtVenueRequestParam);
 
         assertThat(courtVenueResponses).hasSize(1);
@@ -416,8 +453,8 @@ class CourtVenueServiceImplTest {
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
-            courtVenueService
-                .retrieveCourtVenueDetailsV2(null, null, null, null, null, null, null,
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2(null, null, null, null, null, null,
                                              false, courtVenueRequestParam);
 
         assertThat(courtVenueResponses).hasSize(1);

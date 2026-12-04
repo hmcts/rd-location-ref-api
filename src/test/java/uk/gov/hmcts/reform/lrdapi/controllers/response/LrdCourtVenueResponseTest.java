@@ -65,7 +65,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals(true, courtVenueResponse.getOpenForPublic());
+        assertEquals("YES", courtVenueResponse.getOpenForPublic());
         assertNull(courtVenueResponse.getClusterId());
         assertNull(courtVenueResponse.getClusterName());
         assertEquals(region.getRegionId(), courtVenueResponse.getRegionId());
@@ -143,7 +143,7 @@ class LrdCourtVenueResponseTest {
 
         LrdCourtVenueResponse courtVenueResponse = new LrdCourtVenueResponse(courtVenue);
 
-        assertEquals(false, courtVenueResponse.getOpenForPublic());
+        assertEquals("NO", courtVenueResponse.getOpenForPublic());
         assertEquals(cluster.getClusterId(), courtVenueResponse.getClusterId());
         assertEquals(cluster.getClusterName(), courtVenueResponse.getClusterName());
         assertNull(courtVenueResponse.getRegion());

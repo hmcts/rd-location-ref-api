@@ -11,18 +11,16 @@ import org.springframework.http.ResponseEntity;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -31,367 +29,87 @@ import static org.mockito.Mockito.when;
 class LrdCourtVenueV2ControllerTest {
 
     @InjectMocks
-    LrdCourtVenueV2Controller lrdCourtVenueV2Controller;
+    private LrdCourtVenueV2Controller controller;
 
     @Mock
-    CourtVenueService courtVenueServiceMock;
+    private CourtVenueV2Service courtVenueV2Service;
 
     @Test
-    void testGetCourtVenuesReturnsV2ResponseListFromService() {
-        LrdCourtVenueV2Response courtVenueResponse = LrdCourtVenueV2Response.builder()
+    void retrievesV2ResponsesFromService() {
+        LrdCourtVenueV2Response venue = LrdCourtVenueV2Response.builder()
             .mrdVenueId("MRD-123456789")
             .epimsId("123456789")
             .build();
-
-        when(courtVenueServiceMock.retrieveCourtVenueDetailsV2(
-            eq("123456789"),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            eq(false),
+        when(courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            eq("123456789"), isNull(), isNull(), isNull(), isNull(), isNull(), eq(false),
             any(CourtVenueRequestParam.class)
-        )).thenReturn(List.of(courtVenueResponse));
+        )).thenReturn(List.of(venue));
 
-        ResponseEntity<List<LrdCourtVenueV2Response>> responseEntity =
-            retrieveCourtVenues("123456789", null, null, null, null, null, null,
-                                null, null, null, null, null, null);
+        ResponseEntity<List<LrdCourtVenueV2Response>> response = retrieve(
+            "123456789", null, null, null, null, null, null, null
+        );
 
-        assertNotNull(responseEntity);
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-        assertThat(responseEntity.getBody()).containsExactly(courtVenueResponse);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertThat(response.getBody()).containsExactly(venue);
     }
 
     @Test
-    void testGetCourtVenuesWithCourtStatusReturns200() {
-        ResponseEntity<List<LrdCourtVenueV2Response>> responseEntity =
-            lrdCourtVenueV2Controller.retrieveCourtVenues(
-                null, null, null, null, null, null, null,
-                null, null, null, null, "MRD-BLD-385", "Closed"
-            );
+    void passesTrimmedUseMappingCodesToService() {
+        retrieve(null, "AAA1", null, null, null, null, " HEARING, CASE_MANAGEMENT, DISTRICT_REGISTRY ", null);
 
-        assertNotNull(responseEntity);
-        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
-
-        ArgumentCaptor<CourtVenueRequestParam> courtVenueRequestParamCaptor =
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            courtVenueRequestParamCaptor.capture()
+        ArgumentCaptor<CourtVenueRequestParam> requestParam = ArgumentCaptor.forClass(CourtVenueRequestParam.class);
+        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
+            isNull(), isNull(), eq("AAA1"), isNull(), isNull(), isNull(), eq(false), requestParam.capture()
         );
-        assertEquals("MRD-BLD-385", courtVenueRequestParamCaptor.getValue().getMrdBuildingId());
-        assertEquals("Closed", courtVenueRequestParamCaptor.getValue().getCourtStatus());
+        assertEquals("HEARING,CASE_MANAGEMENT,DISTRICT_REGISTRY", requestParam.getValue().getUseMappingCodes());
     }
 
     @Test
-    void testGetCourtVenuesWithSpecialCharactersInEpimmsIdUsesV1Validation() {
-        retrieveCourtVenues("%$^", null, null, null, null, null, null,
-                            null, null, null, null, null, null);
+    void passesBuildingLocationIdToService() {
+        retrieve(null, null, null, null, null, "MRD-BLD-385", null, null);
 
-        ArgumentCaptor<String> epimmsIdCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            epimmsIdCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
+        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
+            isNull(), isNull(), isNull(), isNull(), isNull(), eq("MRD-BLD-385"), eq(false),
+            any(CourtVenueRequestParam.class)
         );
-        assertThat(epimmsIdCaptor.getValue()).isEqualTo("%$^");
     }
 
     @Test
-    void testGetCourtVenuesWithPrimaryStringParamsUsesV1Validation() {
-        retrieveCourtVenues(null, "MRD@123", null, null, null, null, null,
-                            null, null, null, null, null, null);
+    void rejectsMalformedUseMappingCodes() {
+        InvalidRequestException exception = assertThrows(InvalidRequestException.class, () ->
+            retrieve(null, null, null, null, null, null, "HEARING,,TEMPORARY", null));
 
-        ArgumentCaptor<String> mrdVenueIdCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            mrdVenueIdCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(mrdVenueIdCaptor.getValue()).isEqualTo("MRD@123");
+        assertEquals("Invalid use_mapping_codes. Expected comma-separated use type codes", exception.getMessage());
+        verifyNoInteractions(courtVenueV2Service);
     }
 
     @Test
-    void testGetCourtVenuesWithSpecialCharactersForMrdBuildingThrows400() {
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, null, null, "MRD-BLD-@123", null),
-            "Invalid mrd_building_id. Expected format is MRD-BLD-<digits>"
-        );
-        verifyNoInteractions(courtVenueServiceMock);
+    void rejectsMultiplePrimaryFilters() {
+        assertThrows(InvalidRequestException.class, () ->
+            retrieve("12345", null, "MRD-12345", null, null, null, null, null));
+        verifyNoInteractions(courtVenueV2Service);
     }
 
     @Test
-    void testGetCourtVenuesWithSpecialCharactersInCourtVenueNameUsesV1Validation() {
-        retrieveCourtVenues(null, null, null, null, null, null, "<court>",
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<String> courtVenueNameCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            courtVenueNameCaptor.capture(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(courtVenueNameCaptor.getValue()).isEqualTo("<court>");
+    void rejectsInvalidMrdBuildingLocationId() {
+        assertThrows(InvalidRequestException.class, () ->
+            retrieve(null, null, null, null, null, "not-a-building-id", null, null));
+        verifyNoInteractions(courtVenueV2Service);
     }
 
-    @Test
-    void testGetCourtVenuesWithBlankMrdVenuePassesValueToService() {
-        retrieveCourtVenues(null, "   ", null, null, null, null, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<String> mrdVenueIdCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            mrdVenueIdCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(mrdVenueIdCaptor.getValue()).isEqualTo("   ");
-    }
-
-    @Test
-    void testGetCourtVenuesWithBlankMrdBuildingThrows400() {
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, null, null, "   ", null),
-            "Invalid mrd_building_id. Expected format is MRD-BLD-<digits>"
-        );
-        verifyNoInteractions(courtVenueServiceMock);
-    }
-
-    @Test
-    void testGetCourtVenuesWithSpecialCharactersInServiceCodeUsesV1Validation() {
-        retrieveCourtVenues(null, null, "ABC@", null, null, null, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<String> serviceCodeCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            isNull(),
-            serviceCodeCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(serviceCodeCaptor.getValue()).isEqualTo("ABC@");
-    }
-
-    @Test
-    void testGetCourtVenuesWithBlankServiceCodePassesValueToService() {
-        retrieveCourtVenues(null, null, "   ", null, null, null, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<String> serviceCodeCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Integer.class).capture(),
-            serviceCodeCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(serviceCodeCaptor.getValue()).isEqualTo("   ");
-    }
-
-    @Test
-    void testGetCourtVenuesWithBlankCourtVenueNamePassesValueToService() {
-        retrieveCourtVenues(null, null, null, null, null, null, "   ",
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<String> courtVenueNameCaptor = ArgumentCaptor.forClass(String.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Integer.class).capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            courtVenueNameCaptor.capture(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(courtVenueNameCaptor.getValue()).isEqualTo("   ");
-    }
-
-    @Test
-    void testGetCourtVenuesWithCourtTypeIdUsesV1Validation() {
-        retrieveCourtVenues(null, null, null, 0, null, null, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<Integer> courtTypeIdCaptor = ArgumentCaptor.forClass(Integer.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            courtTypeIdCaptor.capture(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(courtTypeIdCaptor.getValue()).isZero();
-    }
-
-    @Test
-    void testGetCourtVenuesWithRegionIdUsesV1Validation() {
-        retrieveCourtVenues(null, null, null, null, -1, null, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<Integer> regionIdCaptor = ArgumentCaptor.forClass(Integer.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            regionIdCaptor.capture(),
-            isNull(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(regionIdCaptor.getValue()).isEqualTo(-1);
-    }
-
-    @Test
-    void testGetCourtVenuesWithClusterIdUsesV1Validation() {
-        retrieveCourtVenues(null, null, null, null, null, -2, null,
-                            null, null, null, null, null, null);
-
-        ArgumentCaptor<Integer> clusterIdCaptor = ArgumentCaptor.forClass(Integer.class);
-
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenueDetailsV2(
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            isNull(),
-            clusterIdCaptor.capture(),
-            isNull(),
-            ArgumentCaptor.forClass(Boolean.class).capture(),
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class).capture()
-        );
-        assertThat(clusterIdCaptor.getValue()).isEqualTo(-2);
-    }
-
-    @Test
-    void testGetCourtVenuesWithInvalidFilterParamsThrows400() {
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      "!", null, null, null, null, null),
-            "Invalid is_hearing_location. Allowed values are Y OR N"
-        );
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, "!", null, null, null, null),
-            "Invalid is_case_management_location. Allowed values are Y OR N"
-        );
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, "Court@", null, null, null),
-            "Param contains special characters. ',' comma and '_' underscore allowed only"
-        );
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, null, "!", null, null),
-            "Invalid is_temporary_location. Allowed values are Y OR N"
-        );
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, null, null, "MRD-BLD-ABC", null),
-            "Invalid mrd_building_id. Expected format is MRD-BLD-<digits>"
-        );
-        assertInvalidRequestMessage(
-            () -> retrieveCourtVenues(null, null, null, null, null, null, null,
-                                      null, null, null, null, null, "Pending"),
-            "Invalid court_status. Allowed values are Open OR Closed"
-        );
-        verifyNoInteractions(courtVenueServiceMock);
-    }
-
-    private void assertInvalidRequestMessage(Runnable request, String expectedMessage) {
-        InvalidRequestException exception = assertThrows(InvalidRequestException.class, request::run);
-        assertThat(exception.getMessage()).isEqualTo(expectedMessage);
-    }
-
-    private ResponseEntity<List<LrdCourtVenueV2Response>> retrieveCourtVenues(
-        String epimmsIds,
-        String mrdVenueId,
+    private ResponseEntity<List<LrdCourtVenueV2Response>> retrieve(
+        String epimsIds,
         String serviceCode,
-        Integer courtTypeId,
+        String mrdVenueIds,
         Integer regionId,
         Integer clusterId,
-        String courtVenueName,
-        String isHearingLocation,
-        String isCaseManagementLocation,
-        String locationType,
-        String isTemporaryLocation,
-        String mrdBuildingId,
-        String courtStatus
+        String mrdBuildingLocationId,
+        String useMappingCodes,
+        String locationType
     ) {
-        return lrdCourtVenueV2Controller.retrieveCourtVenues(
-            epimmsIds,
-            mrdVenueId,
-            serviceCode,
-            courtTypeId,
-            regionId,
-            clusterId,
-            courtVenueName,
-            isHearingLocation,
-            isCaseManagementLocation,
-            locationType,
-            isTemporaryLocation,
-            mrdBuildingId,
-            courtStatus
+        return controller.retrieveCourtVenues(
+            epimsIds, serviceCode, mrdVenueIds, regionId, clusterId,
+            mrdBuildingLocationId, useMappingCodes, locationType
         );
     }
 }

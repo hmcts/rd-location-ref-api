@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -18,17 +17,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EPPIMS_ID_WITH_COURT_TYPE;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EPIMS_ID_WITH_SERVICE_CODE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkBothValuesPresent;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkIfMultipleValuePresentForVenue;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimAndValidateCourtVenueV2RequestParam;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateMrdBuildingLocationId;
 
 @RequestMapping(
     path = "/refdata/location/v2/court-venues"
@@ -41,7 +40,7 @@ public class LrdCourtVenueV2Controller {
     private String loggingComponentName;
 
     @Autowired
-    CourtVenueService courtVenueService;
+    CourtVenueV2Service courtVenueV2Service;
 
     @Operation(
         summary = "This API will retrieve Court Venues in the V2 response format",
@@ -80,61 +79,48 @@ public class LrdCourtVenueV2Controller {
         produces = APPLICATION_JSON_VALUE
     )
     public ResponseEntity<List<LrdCourtVenueV2Response>> retrieveCourtVenues(
-        @RequestParam(value = "epimms_id", required = false) String epimmsIds,
-        @RequestParam(value = "mrd_venue_id", required = false) String mrdVenueId,
+        @RequestParam(value = "epims_ids", required = false) String epimsIds,
         @RequestParam(value = "service_code", required = false) String serviceCode,
-        @RequestParam(value = "court_type_id", required = false) Integer courtTypeId,
+        @RequestParam(value = "mrd_venue_ids", required = false) String mrdVenueIds,
         @RequestParam(value = "region_id", required = false) Integer regionId,
         @RequestParam(value = "cluster_id", required = false) Integer clusterId,
-        @RequestParam(value = "court_venue_name", required = false) String courtVenueName,
-        @RequestParam(value = "is_hearing_location", required = false) String isHearingLocation,
-        @RequestParam(value = "is_case_management_location", required = false) String isCaseManagementLocation,
-        @RequestParam(value = "location_type", required = false) String locationType,
-        @RequestParam(value = "is_temporary_location", required = false) String isTemporaryLocation,
-        @RequestParam(value = "mrd_building_id", required = false) String mrdBuildingId,
-        @RequestParam(value = "court_status", required = false) String courtStatus) {
+        @RequestParam(value = "mrd_building_location_id", required = false) String mrdBuildingLocationId,
+
+        @RequestParam(value = "use_mapping_codes", required = false) String useMappingCodes,
+        @RequestParam(value = "location_type", required = false) String locationType) {
 
         log.info("{} : Inside retrieveCourtVenues V2", loggingComponentName);
 
-        boolean epimmsIdWithCourtTypeOrServiceCodePresent = checkBothValuesPresent(epimmsIds,
-                                                                                   String.valueOf(courtTypeId),
-                                                                                   String.valueOf(serviceCode));
+        boolean epimsIdWithServiceCodePresent = checkBothValuesPresent(epimsIds, serviceCode);
 
-        if (epimmsIdWithCourtTypeOrServiceCodePresent) {
-            checkIfMultipleValuePresentForVenue(ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2, EPPIMS_ID_WITH_COURT_TYPE,
-                                                mrdVenueId, String.valueOf(regionId), String.valueOf(clusterId),
-                                                courtVenueName);
+        if (epimsIdWithServiceCodePresent) {
+            checkIfMultipleValuePresentForVenue(ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2,
+                                                EPIMS_ID_WITH_SERVICE_CODE,
+                                                mrdVenueIds, String.valueOf(regionId), String.valueOf(clusterId),
+                                                mrdBuildingLocationId);
         } else {
-            String eitherServiceCodeOrCourtTypeId = StringUtils.isNotBlank(serviceCode)
-                ? serviceCode : String.valueOf(courtTypeId);
-
-            checkIfMultipleValuePresentForVenue(ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2, epimmsIds,
-                                                mrdVenueId, eitherServiceCodeOrCourtTypeId,
+            checkIfMultipleValuePresentForVenue(ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2, epimsIds,
+                                                mrdVenueIds, serviceCode,
                                                 String.valueOf(regionId), String.valueOf(clusterId),
-                                                courtVenueName);
+                                                mrdBuildingLocationId);
         }
 
         CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-        courtVenueRequestParam.setIsHearingLocation(isHearingLocation);
-        courtVenueRequestParam.setIsCaseManagementLocation(isCaseManagementLocation);
+        courtVenueRequestParam.setUseMappingCodes(useMappingCodes);
         courtVenueRequestParam.setLocationType(locationType);
-        courtVenueRequestParam.setIsTemporaryLocation(isTemporaryLocation);
-        courtVenueRequestParam.setMrdBuildingId(mrdBuildingId);
-        courtVenueRequestParam.setCourtStatus(courtStatus);
 
-        CourtVenueRequestParam result = trimCourtVenueRequestParam(courtVenueRequestParam);
-        validateCourtVenueFilters(result);
+        CourtVenueRequestParam result = trimAndValidateCourtVenueV2RequestParam(courtVenueRequestParam);
+        validateMrdBuildingLocationId(mrdBuildingLocationId);
 
         log.info("{} : Calling retrieveCourtVenues V2", loggingComponentName);
-        var lrdCourtVenueResponses = courtVenueService.retrieveCourtVenueDetailsV2(
-            epimmsIds,
-            mrdVenueId,
-            courtTypeId,
+        var lrdCourtVenueResponses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            epimsIds,
+            mrdVenueIds,
             serviceCode,
             regionId,
             clusterId,
-            courtVenueName,
-            epimmsIdWithCourtTypeOrServiceCodePresent,
+            mrdBuildingLocationId,
+            epimsIdWithServiceCodePresent,
             result
         );
         return ResponseEntity.status(HttpStatus.OK).body(lrdCourtVenueResponses);
