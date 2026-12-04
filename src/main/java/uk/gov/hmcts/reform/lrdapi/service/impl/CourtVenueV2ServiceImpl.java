@@ -48,15 +48,6 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsText
 @Service
 public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
 
-    private static final String USE_HEARING = "HEARING";
-    private static final String USE_CASE_MANAGEMENT = "CASE_MANAGEMENT";
-    private static final String USE_TEMPORARY = "TEMPORARY";
-    private static final String USE_NIGHTINGALE = "NIGHTINGALE";
-    private static final String URL_TYPE_SERVICE = "SERVICE";
-    private static final String URL_TYPE_FACT = "FACT";
-    private static final String REFERENCE_CODE_VENUE_OU_CODE = "VENUE_OU_CODE";
-    private static final String VALUE_Y = "Y";
-    private static final String VALUE_N = "N";
 
     @Autowired
     CourtVenueV2Repository courtVenueV2Repository;
@@ -196,9 +187,8 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
                 : courtVenueV2Repository.findMrdVenueIdsByUseMappingCodes(venueIds, useMappingCodes).stream()
                     .map(venueId -> venueId.toUpperCase(Locale.ROOT))
                     .collect(Collectors.toSet());
-            predicates.add(cv -> (StringUtils.isNotBlank(cv.getMrdVenueId())
-                                  && matchingVenueIds.contains(cv.getMrdVenueId().toUpperCase(Locale.ROOT)))
-                || matchesLegacyUseMappingCode(cv, useMappingCodes));
+            predicates.add(cv -> StringUtils.isNotBlank(cv.getMrdVenueId())
+                && matchingVenueIds.contains(cv.getMrdVenueId().toUpperCase(Locale.ROOT)));
         }
         String isLocationTypeValue = requestParam.getLocationType();
         if (StringUtils.isNotBlank(isLocationTypeValue)) {
@@ -207,19 +197,9 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
         String courtStatusValue = requestParam.getCourtStatus();
         if (COURT_STATUS_OPEN.equalsIgnoreCase(courtStatusValue)
             || COURT_STATUS_CLOSED.equalsIgnoreCase(courtStatusValue)) {
-            predicates.add(cv -> courtStatusValue.equalsIgnoreCase(
-                cv.getCourtStatusCode() != null ? cv.getCourtStatusCode() : cv.getCourtStatus()));
+            predicates.add(cv -> courtStatusValue.equalsIgnoreCase(cv.getCourtStatusCode()));
         }
         return input.stream().filter(predicates.stream().reduce(x -> true, Predicate::and)).toList();
-    }
-
-    private boolean matchesLegacyUseMappingCode(CourtVenueV2 courtVenue, List<String> useMappingCodes) {
-        return (useMappingCodes.contains(USE_HEARING)
-                && VALUE_Y.equalsIgnoreCase(courtVenue.getIsHearingLocation()))
-            || (useMappingCodes.contains(USE_CASE_MANAGEMENT)
-                && VALUE_Y.equalsIgnoreCase(courtVenue.getIsCaseManagementLocation()))
-            || (useMappingCodes.contains(USE_TEMPORARY)
-                && VALUE_Y.equalsIgnoreCase(courtVenue.getIsTemporaryLocation()));
     }
 
     private void handleIfCourtVenuesV2Empty(BooleanSupplier verifier, String noDataFoundMessage, String id) {
@@ -254,7 +234,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .sorted()
             .toList();
         if (courtUse.isEmpty()) {
-            courtUse = fallbackCourtUse(courtVenue);
+            courtUse = List.of();
         }
 
         List<LrdCourtVenueV2Response.ReferenceCode> referenceCodes = courtVenue.getReferenceCodes().stream()
@@ -262,7 +242,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .map(r -> LrdCourtVenueV2Response.ReferenceCode.builder().type(r.getType()).code(r.getValue()).build())
             .toList();
         if (referenceCodes.isEmpty()) {
-            referenceCodes = fallbackReferenceCodes(courtVenue);
+            referenceCodes = List.of();
         }
 
         List<LrdCourtVenueV2Response.Url> urls = courtVenue.getUrls().stream()
@@ -270,7 +250,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .map(u -> LrdCourtVenueV2Response.Url.builder().type(u.getType()).urlValue(u.getUrl()).build())
             .toList();
         if (urls.isEmpty()) {
-            urls = fallbackUrls(courtVenue);
+            urls = List.of();
         }
 
         var region = courtVenue.getRegion().orElse(null);
@@ -284,7 +264,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .serviceCode(courtVenue.getServiceCode())
             .courtStatusCode(courtVenue.getCourtStatusCode())
             .courtStatusDescription(courtStatus != null ? courtStatus.getCourtStatusDesc()
-                : StringUtils.defaultIfBlank(courtVenue.getCourtStatus(), courtVenue.getCourtStatusCode()))
+                : courtVenue.getCourtStatusCode())
             .courtStatusDescriptionCy(courtStatus != null ? courtStatus.getCourtStatusDescCy() : null)
             .openDate(courtVenue.getCourtOpenDate().map(date -> date.toLocalDate().toString()).orElse(null))
             .closedDate(courtVenue.getClosedDate().map(date -> date.toLocalDate().toString()).orElse(null))
@@ -308,49 +288,6 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .addresses(courtVenue.getAddresses().stream().map(this::toAddressResponse).toList())
             .contacts(courtVenue.getContacts().stream().map(this::toContactResponse).toList())
             .build();
-    }
-
-    private List<String> fallbackCourtUse(CourtVenueV2 courtVenue) {
-        List<String> uses = new ArrayList<>();
-        if (VALUE_Y.equalsIgnoreCase(courtVenue.getIsHearingLocation())) {
-            uses.add(USE_HEARING);
-        }
-        if (VALUE_Y.equalsIgnoreCase(courtVenue.getIsCaseManagementLocation())) {
-            uses.add(USE_CASE_MANAGEMENT);
-        }
-        if (VALUE_Y.equalsIgnoreCase(courtVenue.getIsTemporaryLocation())) {
-            uses.add(USE_TEMPORARY);
-        }
-        if (VALUE_Y.equalsIgnoreCase(courtVenue.getIsNightingaleCourt())) {
-            uses.add(USE_NIGHTINGALE);
-        }
-        return uses;
-    }
-
-    private List<LrdCourtVenueV2Response.ReferenceCode> fallbackReferenceCodes(CourtVenueV2 courtVenue) {
-        List<LrdCourtVenueV2Response.ReferenceCode> refs = new ArrayList<>();
-        if (StringUtils.isNotBlank(courtVenue.getVenueOuCode())) {
-            refs.add(LrdCourtVenueV2Response.ReferenceCode.builder()
-                .type(REFERENCE_CODE_VENUE_OU_CODE).code(courtVenue.getVenueOuCode()).build());
-        }
-        if (StringUtils.isNotBlank(courtVenue.getCourtLocationCode())) {
-            refs.add(LrdCourtVenueV2Response.ReferenceCode.builder()
-                .type("COURT_LOCATION_CODE").code(courtVenue.getCourtLocationCode()).build());
-        }
-        return refs;
-    }
-
-    private List<LrdCourtVenueV2Response.Url> fallbackUrls(CourtVenueV2 courtVenue) {
-        List<LrdCourtVenueV2Response.Url> urls = new ArrayList<>();
-        if (StringUtils.isNotBlank(courtVenue.getServiceUrl())) {
-            urls.add(LrdCourtVenueV2Response.Url.builder()
-                .type(URL_TYPE_SERVICE).urlValue(courtVenue.getServiceUrl()).build());
-        }
-        if (StringUtils.isNotBlank(courtVenue.getFactUrl())) {
-            urls.add(LrdCourtVenueV2Response.Url.builder()
-                .type(URL_TYPE_FACT).urlValue(courtVenue.getFactUrl()).build());
-        }
-        return urls;
     }
 
     private String getParentVenueId(String parentLocation, Map<String, String> parentVenueIdsByEpimmsId) {

@@ -995,23 +995,15 @@ class CourtVenueServiceImplTest {
 
     private CourtVenueV2 toCourtVenueV2(CourtVenue cv) {
         return CourtVenueV2.builder()
-            .courtVenueId(cv.getCourtVenueId()).siteName(cv.getSiteName()).epimsId(cv.getEpimmsId())
+            .courtVenueId(cv.getCourtVenueId()).epimsId(cv.getEpimmsId())
             .serviceCode(cv.getServiceCode()).regionId(cv.getRegionId()).region(cv.getRegion().orElse(null))
             .courtTypeId(cv.getCourtTypeId()).clusterId(cv.getClusterId()).cluster(cv.getCluster().orElse(null))
-            .openForPublic(cv.getOpenForPublic()).courtAddress(cv.getCourtAddress()).postcode(cv.getPostcode())
-            .phoneNumber(cv.getPhoneNumber()).closedDate(cv.getClosedDate().orElse(null))
-            .courtLocationCode(cv.getCourtLocationCode()).dxAddress(cv.getDxAddress())
-            .welshSiteName(cv.getWelshSiteName()).welshCourtAddress(cv.getWelshCourtAddress())
-            .courtStatusCode(cv.getCourtStatus()).courtStatus(cv.getCourtStatus()).courtName(cv.getCourtName())
-            .courtOpenDate(cv.getCourtOpenDate().orElse(null)).venueName(cv.getVenueName())
-            .isCaseManagementLocation(cv.getIsCaseManagementLocation()).isHearingLocation(cv.getIsHearingLocation())
-            .welshVenueName(cv.getWelshVenueName()).isTemporaryLocation(cv.getIsTemporaryLocation())
-            .isNightingaleCourt(cv.getIsNightingaleCourt()).locationType(cv.getLocationType())
-            .parentLocation(cv.getParentLocation()).welshCourtName(cv.getWelshCourtName()).uprn(cv.getUprn())
-            .venueOuCode(cv.getVenueOuCode()).mrdBuildingLocationId(cv.getMrdBuildingLocationId())
-            .mrdVenueId(cv.getMrdVenueId()).serviceUrl(cv.getServiceUrl()).factUrl(cv.getFactUrl())
-            .courtType(cv.getCourtType()).externalShortName(cv.getExternalShortName())
-            .welshExternalShortName(cv.getWelshExternalShortName())
+            .openForPublic(cv.getOpenForPublic()).closedDate(cv.getClosedDate().orElse(null))
+            .dxAddress(cv.getDxAddress()).courtStatusCode(cv.getCourtStatus())
+            .courtOpenDate(cv.getCourtOpenDate().orElse(null))
+            .locationType(cv.getLocationType()).parentLocation(cv.getParentLocation())
+            .mrdBuildingLocationId(cv.getMrdBuildingLocationId()).mrdVenueId(cv.getMrdVenueId())
+            .courtType(cv.getCourtType())
             .build();
     }
 }

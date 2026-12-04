@@ -55,11 +55,6 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         + "where cv.clusterId = :clusterId")
     List<CourtVenueV2> findByClusterId(String clusterId);
 
-    @Query(value = "select cv from court_venue_v2 cv "
-        + "where upper(cv.courtName) = upper(:courtVenueName) "
-        + "or upper(cv.siteName) = upper(:courtVenueName)")
-    List<CourtVenueV2> findByCourtVenueNameOrSiteName(String courtVenueName);
-
     @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region ")
     List<CourtVenueV2> findAllCourtVenues();
