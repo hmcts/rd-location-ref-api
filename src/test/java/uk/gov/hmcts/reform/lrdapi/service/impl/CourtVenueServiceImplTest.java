@@ -11,15 +11,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueResponse;
+import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenuesByServiceCodeResponse;
 import uk.gov.hmcts.reform.lrdapi.domain.Cluster;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtType;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenue;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueName;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueReferenceCode;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 import uk.gov.hmcts.reform.lrdapi.domain.Region;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtTypeServiceAssocRepository;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueRepository;
+import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,10 +56,16 @@ class CourtVenueServiceImplTest {
     @InjectMocks
     CourtVenueServiceImpl courtVenueService;
 
+    @InjectMocks
+    CourtVenueV2ServiceImpl courtVenueV2Service;
+
     @Mock
     CourtTypeServiceAssocRepository courtTypeServiceAssocRepository;
     @Mock
     CourtVenueRepository courtVenueRepository;
+
+    @Mock
+    CourtVenueV2Repository courtVenueV2Repository;
 
     private CourtVenueRequestParam courtVenueRequestParam;
 
@@ -197,6 +213,165 @@ class CourtVenueServiceImplTest {
     }
 
     @Test
+    void test_RetrieveCourtVenuesByMrdVenueIds() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByMrdVenueIdIn(anyList())).thenReturn(venues);
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+
+        List<LrdCourtVenueV2Response> courtVenueResponses =
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2("", " MRD-CRT-0123, MRD-CRT-0456 ", null, null, null,
+                                             null, false, courtVenueRequestParam);
+
+        verify(courtVenueV2Repository).findByMrdVenueIdIn(List.of("MRD-CRT-0123", "MRD-CRT-0456"));
+        assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2ByMrdVenueId() {
+        CourtVenueV2 courtVenue = CourtVenueV2.builder()
+            .courtVenueId(5L)
+            .mrdVenueId("MRD-000123")
+             .epimsId("815833")
+            .mrdBuildingLocationId("BLDG-0876")
+            .serviceCode("AAA5")
+            .courtStatusCode("OPEN")
+            .courtOpenDate(LocalDate.of(2018, 4, 1).atStartOfDay())
+            .openForPublic(true)
+            .dxAddress("HAGRD354")
+            .regionId("5")
+            .clusterId("1")
+            .locationType("Court")
+            .parentLocation("100000")
+            .courtType(getCourtType())
+            .build();
+
+        final CourtVenueV2 parentCourtVenue = CourtVenueV2.builder()
+            .mrdVenueId("MRD-000436")
+             .epimsId("100000")
+            .build();
+
+        courtVenue.setNames(new java.util.HashSet<>(List.of(
+            new CourtVenueName("MRD-000123", "SITE", "EN", "54 Hagley Road (Birmingham Offices)"),
+            new CourtVenueName("MRD-000123", "EXTERNAL_SHORT", "CY", "Canol Llundain")
+        )));
+        courtVenue.setAddresses(new java.util.HashSet<>(List.of(
+            new CourtVenueAddress("MRD-000123", "MAILING", "EN", "Hagley Road, Birmingham", "B16 8PE", "100070123456")
+        )));
+        courtVenue.setContacts(new java.util.HashSet<>(List.of(
+            new CourtVenueContact("MRD-000123", "PHONE", "CONTACT_SERVICE", "0300 123 4567"),
+            new CourtVenueContact("MRD-000123", "EMAIL", "BREATHING_SPACE", "breathing.space@example.gov.uk")
+        )));
+        courtVenue.setUses(new java.util.HashSet<>(List.of(
+            new CourtVenueUse("MRD-000123", "HEARING"),
+            new CourtVenueUse("MRD-000123", "TEMPORARY")
+        )));
+        courtVenue.setUrls(new java.util.HashSet<>(List.of(
+            new CourtVenueUrl("MRD-000123", "SERVICE", "https://service.example.gov.uk"),
+            new CourtVenueUrl("MRD-000123", "FACT", "https://fact.example.gov.uk")
+        )));
+        courtVenue.setReferenceCodes(new java.util.HashSet<>(List.of(
+            new CourtVenueReferenceCode("MRD-000123", "VENUE_OU_CODE", "venue-ou-code")
+        )));
+        when(courtVenueV2Repository.findByEpimsIdIn(anyList())).thenAnswer(invocation -> {
+            List<String> epimmsIds = invocation.getArgument(0);
+            return epimmsIds.contains("100000") ? List.of(parentCourtVenue) : List.of(courtVenue);
+        });
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(List.of(courtVenue));
+
+        List<LrdCourtVenueV2Response> courtVenueResponses =
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("815833", null, null, null, null, null,
+                                                          false, courtVenueRequestParam);
+
+        LrdCourtVenueV2Response response = courtVenueResponses.get(0);
+        assertThat(response.getMrdVenueId()).isEqualTo("MRD-000123");
+        assertThat(response.getEpimsId()).isEqualTo("815833");
+        assertThat(response.getMrdBuildingId()).isEqualTo("BLDG-0876");
+        assertThat(response.getCourtStatusCode()).isEqualTo("OPEN");
+        assertThat(response.getCourtStatusDescription()).isEqualTo("OPEN");
+        assertThat(response.getOpenForPublic()).isTrue();
+        assertThat(response.getOpenDate()).isEqualTo("2018-04-01");
+        assertThat(response.getParentLocation()).isEqualTo("100000");
+        assertThat(response.getParentVenueId()).isEqualTo("MRD-000436");
+        assertThat(response.getCourtUse()).containsExactly("HEARING", "TEMPORARY");
+        assertThat(response.getNames()).hasSize(2);
+        assertThat(response.getAddresses()).hasSize(1);
+        assertThat(response.getContacts()).hasSize(2);
+        assertThat(response.getReferenceCodes()).extracting(LrdCourtVenueV2Response.ReferenceCode::getCode)
+            .contains("venue-ou-code");
+        assertThat(response.getUrls()).extracting(LrdCourtVenueV2Response.Url::getUrlValue)
+            .contains("https://service.example.gov.uk", "https://fact.example.gov.uk");
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2ByCsvEpimsIdsAndServiceCode() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(
+            List.of("815833", "100000"), null, "AAA5"
+        )).thenReturn(venues);
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            "815833, 100000", null, "AAA5", null, null, null, true, courtVenueRequestParam);
+
+        assertThat(responses).isNotEmpty();
+        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(
+            List.of("815833", "100000"), null, "AAA5");
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2ByServiceCodeReturnsV2ResponseList() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(venues);
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+
+        List<LrdCourtVenueV2Response> courtVenueResponses =
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
+                                                          false, courtVenueRequestParam);
+
+        assertThat(courtVenueResponses).hasSize(1);
+        assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
+        assertThat(courtVenueResponses.get(0).getServiceCode()).isEqualTo("AAA2");
+        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2");
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2FiltersByUseMappingCodes() {
+        List<CourtVenueV2> venues = prepareCourtVenueV2();
+        when(courtVenueV2Repository.findByMrdVenueIdIn(List.of("MRD-CRT-0123"))).thenReturn(venues);
+        when(courtVenueV2Repository.findMrdVenueIdsByUseMappingCodes(anyList(), anyList()))
+            .thenReturn(List.of("765"));
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
+        CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
+        requestParam.setUseMappingCodes("HEARING,DISTRICT_REGISTRY");
+
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            "", "MRD-CRT-0123", null, null, null, null, false, requestParam);
+
+        assertThat(responses).hasSize(1);
+        verify(courtVenueV2Repository).findMrdVenueIdsByUseMappingCodes(
+            List.of("765"), List.of("HEARING", "DISTRICT_REGISTRY"));
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesV2ThrowsNotFoundWhenV2VenueLookupIsEmpty() {
+        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(List.of());
+
+        assertThrows(ResourceNotFoundException.class, () ->
+            courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
+                                                          false, courtVenueRequestParam));
+    }
+
+    @Test
+    void test_RetrieveCourtVenuesByMrdVenueIds_InvalidValue() {
+        assertThrows(InvalidRequestException.class, () -> courtVenueV2Service
+            .retrieveCourtVenueDetailsV2("", "{765}", null, null, null, null,
+                                         false, courtVenueRequestParam));
+
+        verify(courtVenueV2Repository, times(0)).findByMrdVenueIdIn(anyList());
+    }
+
+    @Test
     void testGetAllCourtVenues_EpimmsIdAll() {
         when(courtVenueRepository.findAll())
             .thenReturn(prepareMultiCourtVenueResponse());
@@ -216,6 +391,75 @@ class CourtVenueServiceImplTest {
                 .retrieveCourtVenueDetails("All,123", null, null, null, null, null,
                                            false, courtVenueRequestParam);
         verifyMultiResponse(courtVenueResponses);
+    }
+
+    @Test
+    void testRetrieveCourtVenuesFiltersByMrdBuildingId() {
+        List<CourtVenue> courtVenues = List.of(
+            CourtVenue.builder()
+                .courtVenueId(5L)
+                 .epimmsId("123")
+                .courtType(getCourtType())
+                .openForPublic(true)
+                .mrdBuildingLocationId("MRD-BLD-38")
+                .mrdVenueId("MRD-000123")
+                .build(),
+            CourtVenue.builder()
+                .courtVenueId(6L)
+                 .epimmsId("456")
+                .courtType(getCourtType())
+                .openForPublic(true)
+                .mrdBuildingLocationId("MRD-BLD-3851")
+                .mrdVenueId("MRD-000456")
+                .build()
+        );
+        List<CourtVenueV2> v2Venues = courtVenues.stream().map(this::toCourtVenueV2).toList();
+        when(courtVenueV2Repository.findByMrdBuildingLocationId("MRD-BLD-38"))
+            .thenReturn(List.of(v2Venues.get(0)));
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
+
+        List<LrdCourtVenueV2Response> courtVenueResponses =
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2(null, null, null, null, null, "MRD-BLD-38",
+                                             false, courtVenueRequestParam);
+
+        assertThat(courtVenueResponses).hasSize(1);
+        assertThat(courtVenueResponses.get(0).getMrdBuildingId()).isEqualTo("MRD-BLD-38");
+    }
+
+    @Test
+    void testRetrieveCourtVenuesFiltersByClosedCourtStatus() {
+        List<CourtVenue> courtVenues = List.of(
+            CourtVenue.builder()
+                .courtVenueId(5L)
+                 .epimmsId("123")
+                .courtType(getCourtType())
+                .openForPublic(true)
+                .courtStatus("Open")
+                .mrdVenueId("MRD-000123")
+                .build(),
+            CourtVenue.builder()
+                .courtVenueId(6L)
+                 .epimmsId("456")
+                .courtType(getCourtType())
+                .openForPublic(true)
+                .courtStatus("Closed")
+                .mrdVenueId("MRD-000456")
+                .build()
+        );
+        courtVenueRequestParam.setCourtStatus("Closed");
+        List<CourtVenueV2> v2Venues = courtVenues.stream().map(this::toCourtVenueV2).toList();
+        when(courtVenueV2Repository.findAllCourtVenues()).thenReturn(v2Venues);
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
+
+        List<LrdCourtVenueV2Response> courtVenueResponses =
+            courtVenueV2Service
+                .retrieveCourtVenueDetailsV2(null, null, null, null, null, null,
+                                             false, courtVenueRequestParam);
+
+        assertThat(courtVenueResponses).hasSize(1);
+        assertThat(courtVenueResponses.get(0).getCourtStatusCode()).isEqualTo("Closed");
+        verify(courtVenueV2Repository, times(1)).findAllCourtVenues();
     }
 
 
@@ -287,8 +531,8 @@ class CourtVenueServiceImplTest {
     @ValueSource(strings = {"All","All,123"})
     void testGetAllCourtVenuesEpimmsIdAllAndCourtTyepId(String epimmsIds) {
         assertThrows(InvalidRequestException.class, () ->
-            courtVenueService.retrieveCourtVenueDetails(epimmsIds, 123, null, null,
-                                                        null, null, true, courtVenueRequestParam));
+            courtVenueService.retrieveCourtVenueDetails(epimmsIds, 123, null,
+                                                        null, null, null, true, courtVenueRequestParam));
     }
 
     @Test
@@ -653,7 +897,7 @@ class CourtVenueServiceImplTest {
 
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("123")
+                             .epimmsId("123")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode")
@@ -689,7 +933,7 @@ class CourtVenueServiceImplTest {
         courtVenues.addAll(prepareCourtVenue());
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("1234")
+                             .epimmsId("1234")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode1")
@@ -738,5 +982,28 @@ class CourtVenueServiceImplTest {
         courtType.setTypeOfCourt("courtType");
         courtType.setCourtTypeId("courtTypeId");
         return courtType;
+    }
+
+    private void stubEmptyV2Lookups() {
+        when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList()))
+            .thenAnswer(inv -> List.of());
+    }
+
+    private List<CourtVenueV2> prepareCourtVenueV2() {
+        return prepareCourtVenue().stream().map(this::toCourtVenueV2).toList();
+    }
+
+    private CourtVenueV2 toCourtVenueV2(CourtVenue cv) {
+        return CourtVenueV2.builder()
+            .courtVenueId(cv.getCourtVenueId()).epimsId(cv.getEpimmsId())
+            .serviceCode(cv.getServiceCode()).regionId(cv.getRegionId()).region(cv.getRegion().orElse(null))
+            .courtTypeId(cv.getCourtTypeId()).clusterId(cv.getClusterId()).cluster(cv.getCluster().orElse(null))
+            .openForPublic(cv.getOpenForPublic()).closedDate(cv.getClosedDate().orElse(null))
+            .dxAddress(cv.getDxAddress()).courtStatusCode(cv.getCourtStatus())
+            .courtOpenDate(cv.getCourtOpenDate().orElse(null))
+            .locationType(cv.getLocationType()).parentLocation(cv.getParentLocation())
+            .mrdBuildingLocationId(cv.getMrdBuildingLocationId()).mrdVenueId(cv.getMrdVenueId())
+            .courtType(cv.getCourtType())
+            .build();
     }
 }

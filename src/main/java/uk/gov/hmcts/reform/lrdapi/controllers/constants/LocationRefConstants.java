@@ -116,9 +116,11 @@ public class LocationRefConstants {
     public static final String INVALID_ADDITIONAL_FILTER =
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =
-        "Invalid mrd_building_id. Expected format is MRD-BLD-<digits>";
+        "Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>";
     public static final String INVALID_COURT_STATUS =
         "Invalid court_status. Allowed values are Open OR Closed";
+    public static final String INVALID_USE_MAPPING_CODES =
+        "Invalid use_mapping_codes. Expected comma-separated use type codes";
 
     public static final String IS_Y = "Y";
     public static final String IS_N = "N";
@@ -126,11 +128,13 @@ public class LocationRefConstants {
     public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE = "Please provide only 1 of 4 values of params:"
         + " (1.epimms_id and [court_type_id or service_code]), (2.region_id), (3.cluster_id), "
         + "(4.court_venue_name).";
-    public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2 = "Please provide only 1 of 5 values of params:"
-        + " (1.epimms_id and [court_type_id or service_code]), (2.mrd_venue_id), (3.region_id), (4.cluster_id), "
-        + "(5.court_venue_name).";
+    public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2 = "Please provide only 1 of 5"
+        + " values of params: (1. epims_ids and/or service_code), (2. region_id), (3. cluster_id), "
+        + "(4. mrd_venue_ids), (5. mrd_building_location_id)";
 
     public static final String EPPIMS_ID_WITH_COURT_TYPE = "epimms_id_with_court_type";
+    public static final String EPIMS_ID_WITH_SERVICE_CODE = "epimms_id_with_service_code";
+
     public static final String ONLY_ONE_PARAM_REQUIRED_REGION  = "region, regionId";
     public static final String ONLY_ONE_PARAM_REQUIRED_BUILDING_LOCATION =
         "epimms_id, building_location_name, region_id, cluster_id";

@@ -31,6 +31,7 @@ import uk.gov.hmcts.reform.lrdapi.domain.ServiceToCcdCaseTypeAssoc;
 import uk.gov.hmcts.reform.lrdapi.repository.BuildingLocationRepository;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtTypeServiceAssocRepository;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueRepository;
+import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 import uk.gov.hmcts.reform.lrdapi.repository.RegionRepository;
 import uk.gov.hmcts.reform.lrdapi.repository.ServiceRepository;
 import uk.gov.hmcts.reform.lrdapi.repository.ServiceToCcdCaseTypeAssocRepositry;
@@ -89,6 +90,9 @@ public class LrdApiProviderTest {
 
     @MockitoBean
     CourtVenueRepository courtVenueRepository;
+
+    @MockitoBean
+    CourtVenueV2Repository courtVenueV2Repository;
 
     @Autowired
     LrdApiController lrdApiController;

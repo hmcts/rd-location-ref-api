@@ -136,9 +136,10 @@ public class LrdCourtVenueController {
 
         log.debug("{} : Inside retrieveCourtVenues", loggingComponentName);
 
-        boolean epimmsIdWithCourtTypeOrServiceCodePresent = checkBothValuesPresent(epimmsIds,
-                                                                                   String.valueOf(courtTypeId),
-                                                               String.valueOf(serviceCode));
+        String epimmsCombinedValue = courtTypeId != null
+            ? String.valueOf(courtTypeId) : serviceCode;
+        boolean epimmsIdWithCourtTypeOrServiceCodePresent =
+            checkBothValuesPresent(epimmsIds, epimmsCombinedValue);
 
         if (epimmsIdWithCourtTypeOrServiceCodePresent) {
             checkIfMultipleValuePresentForVenue(ONLY_ONE_PARAM_REQUIRED_COURT_VENUE, EPPIMS_ID_WITH_COURT_TYPE,

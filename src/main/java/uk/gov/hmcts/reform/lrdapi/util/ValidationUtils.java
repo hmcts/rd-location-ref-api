@@ -30,6 +30,7 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_COURT_STATUS;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_MRD_BUILDING_ID;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_Y;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_BUILDING_ID_REGEX;
@@ -125,11 +126,10 @@ public class ValidationUtils {
     }
 
 
-    public static boolean checkBothValuesPresent(String epimmsIds, String courtTypeId, String serviceCode) {
+    public static boolean checkBothValuesPresent(String epimmsIds, String serviceCode) {
         boolean epimmsPresent = StringUtils.isNotBlank(epimmsIds) && !"null".equals(epimmsIds);
-        boolean courtTypePresent = StringUtils.isNotBlank(courtTypeId) && !"null".equals(courtTypeId);
         boolean serviceCodePresent = StringUtils.isNotBlank(serviceCode) && !"null".equals(serviceCode);
-        return epimmsPresent && (courtTypePresent || serviceCodePresent);
+        return epimmsPresent && serviceCodePresent;
     }
 
     public static void checkIfMultipleValuePresentForVenue(final String oneMandatory,String... params) {
@@ -265,17 +265,27 @@ public class ValidationUtils {
     public static void validateCourtVenueFilters(CourtVenueRequestParam requestParam) {
         validateSingleFilters(requestParam.getIsHearingLocation(), FILTER_IS_HEARING_LOCATION);
         validateSingleFilters(requestParam.getIsCaseManagementLocation(), FILTER_IS_CASE_MANAGEMENT_LOCATION);
-
         if (ObjectUtils.isNotEmpty(requestParam.getLocationType())) {
             checkSpecialCharacters(requestParam.getLocationType());
         }
         validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
-        validateMrdBuildingId(requestParam.getMrdBuildingId());
         validateCourtStatus(requestParam.getCourtStatus());
     }
 
-    private static void validateMrdBuildingId(String mrdBuildingId) {
-        if (mrdBuildingId != null && !isRegexSatisfied(mrdBuildingId, MRD_BUILDING_ID_REGEX)) {
+    private static void validateUseMappingCodes(String useMappingCodes) {
+        if (StringUtils.isBlank(useMappingCodes)) {
+            return;
+        }
+        checkIfStringStartsAndEndsWithComma(useMappingCodes, INVALID_USE_MAPPING_CODES);
+        for (String code : useMappingCodes.split(",", -1)) {
+            if (!isRegexSatisfied(code.trim(), ALPHA_NUMERIC_REGEX)) {
+                throw new InvalidRequestException(INVALID_USE_MAPPING_CODES);
+            }
+        }
+    }
+
+    public static void validateMrdBuildingLocationId(String mrdBuildingLocationId) {
+        if (mrdBuildingLocationId != null && !isRegexSatisfied(mrdBuildingLocationId, MRD_BUILDING_ID_REGEX)) {
             throw new InvalidRequestException(INVALID_MRD_BUILDING_ID);
         }
     }
@@ -311,12 +321,33 @@ public class ValidationUtils {
         result.setIsTemporaryLocation(ObjectUtils.isNotEmpty(requestParam.getIsTemporaryLocation())
                                          ? StringUtils.strip(requestParam.getIsTemporaryLocation())
                                          : null);
-        result.setMrdBuildingId(ObjectUtils.isNotEmpty(requestParam.getMrdBuildingId())
-                                         ? StringUtils.strip(requestParam.getMrdBuildingId())
-                                         : null);
         result.setCourtStatus(ObjectUtils.isNotEmpty(requestParam.getCourtStatus())
                                          ? StringUtils.strip(requestParam.getCourtStatus())
                                          : null);
+        return result;
+    }
+
+    public static CourtVenueRequestParam trimAndValidateCourtVenueV2RequestParam(
+        CourtVenueRequestParam requestParam
+    ) {
+        var result = new CourtVenueRequestParam();
+        String useMappingCodes = requestParam.getUseMappingCodes();
+        if (StringUtils.isNotBlank(useMappingCodes)) {
+            useMappingCodes = Arrays.stream(useMappingCodes.split(",", -1))
+                .map(String::strip)
+                .collect(Collectors.joining(COMMA));
+            validateUseMappingCodes(useMappingCodes);
+        } else {
+            useMappingCodes = null;
+        }
+
+        String locationType = StringUtils.stripToNull(requestParam.getLocationType());
+        if (locationType != null) {
+            checkSpecialCharacters(locationType);
+        }
+
+        result.setUseMappingCodes(useMappingCodes);
+        result.setLocationType(locationType);
         return result;
     }
 

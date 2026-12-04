@@ -125,29 +125,14 @@ class CourtVenueTest {
         CourtVenueV2 courtVenue = CourtVenueV2.builder()
             .courtVenueId(2L)
             .mrdVenueId("MRD-2")
-            .siteName("siteName2")
             .region(region)
             .courtType(courtType)
             .cluster(cluster)
             .openForPublic(false)
-            .courtAddress("courtAddress2")
-            .postcode("AB CDE")
-            .phoneNumber("987654321")
-            .courtLocationCode("courtLocationCode2")
             .dxAddress("dxAddress2")
-            .welshSiteName("welshSiteName2")
-            .welshCourtAddress("welshCourtAddress2")
-            .courtStatus("Open")
             .courtOpenDate(now)
-            .courtName("courtName2")
             .createdTime(now)
             .updatedTime(now)
-            .venueName("venueName2")
-            .isCaseManagementLocation("N")
-            .isHearingLocation("Y")
-            .welshVenueName("welshVenueName2")
-            .isTemporaryLocation("Y")
-            .isNightingaleCourt("N")
             .locationType("Court")
             .parentLocation("100")
             .serviceCode("AAA3")
@@ -156,7 +141,6 @@ class CourtVenueTest {
             .build();
 
         assertEquals(2L, courtVenue.getCourtVenueId());
-        assertEquals("siteName2", courtVenue.getSiteName());
         assertEquals(
             List.of("789", "20", "789"),
             List.of(
@@ -166,21 +150,7 @@ class CourtVenueTest {
             )
         );
         assertEquals(false, courtVenue.getOpenForPublic());
-        assertEquals("courtAddress2", courtVenue.getCourtAddress());
-        assertEquals("AB CDE", courtVenue.getPostcode());
-        assertEquals("987654321", courtVenue.getPhoneNumber());
-        assertEquals("courtLocationCode2", courtVenue.getCourtLocationCode());
         assertEquals("dxAddress2", courtVenue.getDxAddress());
-        assertEquals("welshSiteName2", courtVenue.getWelshSiteName());
-        assertEquals("welshCourtAddress2", courtVenue.getWelshCourtAddress());
-        assertEquals("Open", courtVenue.getCourtStatus());
-        assertEquals("courtName2", courtVenue.getCourtName());
-        assertEquals("venueName2", courtVenue.getVenueName());
-        assertEquals("N", courtVenue.getIsCaseManagementLocation());
-        assertEquals("Y", courtVenue.getIsHearingLocation());
-        assertEquals("welshVenueName2", courtVenue.getWelshVenueName());
-        assertEquals("Y", courtVenue.getIsTemporaryLocation());
-        assertEquals("N", courtVenue.getIsNightingaleCourt());
         assertEquals("Court", courtVenue.getLocationType());
         assertEquals("100", courtVenue.getParentLocation());
         assertEquals("AAA3", courtVenue.getServiceCode());

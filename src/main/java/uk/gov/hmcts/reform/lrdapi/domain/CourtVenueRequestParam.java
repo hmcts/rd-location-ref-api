@@ -16,11 +16,11 @@ public class CourtVenueRequestParam {
 
     private String isCaseManagementLocation;
     private String isHearingLocation;
+    private String useMappingCodes;
     private String locationType;
     private String isTemporaryLocation;
     private String isDistrictRegistry;
     private String isAppealCentre;
-    private String mrdBuildingId;
     private String courtStatus;
 
 

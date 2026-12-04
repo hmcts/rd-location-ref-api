@@ -20,6 +20,11 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
 
     @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
+        + "where upper(cv.mrdBuildingLocationId) = upper(:buildingLocationId)")
+    List<CourtVenueV2> findByMrdBuildingLocationId(String buildingLocationId);
+
+    @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
+        + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
         + "where upper(cv.mrdVenueId) in (:mrdVenueIds)")
     List<CourtVenueV2> findByMrdVenueIdIn(List<String> mrdVenueIds);
 
@@ -50,11 +55,6 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         + "where cv.clusterId = :clusterId")
     List<CourtVenueV2> findByClusterId(String clusterId);
 
-    @Query(value = "select cv from court_venue_v2 cv "
-        + "where upper(cv.courtName) = upper(:courtVenueName) "
-        + "or upper(cv.siteName) = upper(:courtVenueName)")
-    List<CourtVenueV2> findByCourtVenueNameOrSiteName(String courtVenueName);
-
     @Query(value = "select cv from court_venue_v2 cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region ")
     List<CourtVenueV2> findAllCourtVenues();
@@ -73,4 +73,12 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         where upper(cv.mrdVenueId) in (:mrdVenueIds)
         """)
     List<CourtVenueV2> findByMrdVenueIdInWithDetails(List<String> mrdVenueIds);
+
+    @Query("""
+        select distinct cv.mrdVenueId from court_venue_v2 cv
+        join cv.uses useMapping
+        where cv.mrdVenueId in (:mrdVenueIds)
+        and upper(useMapping.useType) in (:useMappingCodes)
+        """)
+    List<String> findMrdVenueIdsByUseMappingCodes(List<String> mrdVenueIds, List<String> useMappingCodes);
 }

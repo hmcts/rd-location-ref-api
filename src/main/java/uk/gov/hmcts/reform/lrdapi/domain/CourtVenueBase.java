@@ -30,9 +30,6 @@ public abstract class CourtVenueBase implements Serializable {
     @Column(name = "court_venue_id")
     private Long courtVenueId;
 
-    @Column(name = "site_name")
-    private String siteName;
-
     @Column(name = "service_code")
     private String serviceCode;
 
@@ -63,59 +60,17 @@ public abstract class CourtVenueBase implements Serializable {
 
     private Boolean openForPublic;
 
-    private String courtAddress;
-
-    private String postcode;
-
-    private String phoneNumber;
-
     private LocalDateTime closedDate;
-
-    private String courtLocationCode;
 
     private String dxAddress;
 
-    private String welshSiteName;
-
-    private String welshCourtAddress;
-
-    private String courtStatus;
-
-    private String courtName;
-
     private LocalDateTime courtOpenDate;
-
-    private String venueName;
-
-    @Column(name = "is_case_management_location")
-    private String isCaseManagementLocation;
-
-    @Column(name = "is_hearing_location")
-    private String isHearingLocation;
-
-    @Column(name = "welsh_venue_name")
-    private String welshVenueName;
-
-    @Column(name = "is_temporary_location")
-    private String isTemporaryLocation;
-
-    @Column(name = "is_nightingale_court")
-    private String isNightingaleCourt;
 
     @Column(name = "location_type")
     private String locationType;
 
     @Column(name = "parent_location")
     private String parentLocation;
-
-    @Column(name = "welsh_court_name")
-    private String welshCourtName;
-
-    @Column(name = "uprn")
-    private String uprn;
-
-    @Column(name = "venue_ou_code")
-    private String venueOuCode;
 
     @Column(name = "mrd_building_location_id")
     private String mrdBuildingLocationId;
@@ -124,23 +79,11 @@ public abstract class CourtVenueBase implements Serializable {
     @Column(name = "mrd_venue_id")
     private String mrdVenueId;
 
-    @Column(name = "service_url")
-    private String serviceUrl;
-
-    @Column(name = "fact_url")
-    private String factUrl;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "court_type_id", referencedColumnName = "court_type_id",
         insertable = false, updatable = false, nullable = false)
     @Size(max = 16)
     private CourtType courtType;
-
-    @Column(name = "external_short_name")
-    private String externalShortName;
-
-    @Column(name = "welsh_external_short_name")
-    private String welshExternalShortName;
 
     public Optional<LocalDateTime> getClosedDate() {
         return Optional.ofNullable(closedDate);
