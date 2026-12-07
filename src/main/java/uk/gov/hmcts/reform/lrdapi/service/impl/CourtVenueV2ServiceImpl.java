@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
-import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
 import uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
@@ -35,9 +34,6 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_MRD_VENUE_ID_PASSED;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_VENUE_ID_REGEX;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.NO_COURT_VENUES_FOUND;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.NO_COURT_VENUES_FOUND_FOR_MRD_VENUE_ID;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkForInvalidIdentifiersAndRemoveFromIdList;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkIfValidCsvIdentifiersAndReturnList;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
@@ -111,13 +107,6 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             epimsIdList, mrdVenueIdList, serviceCode, regionId, clusterId, buildingLocationId,
             filterOpenVenues, useMappingCodes, locationType));
 
-        if (isEmpty(courtVenues)) {
-            String message = epimsIdList != null ? NO_COURT_VENUES_FOUND_FOR_FOR_EPIMMS_ID
-                : mrdVenueIdList != null ? NO_COURT_VENUES_FOUND_FOR_MRD_VENUE_ID : NO_COURT_VENUES_FOUND;
-            String id = epimsIdList != null ? epimsIdList.toString()
-                : mrdVenueIdList != null ? mrdVenueIdList.toString() : null;
-            handleIfCourtVenuesV2Empty(message, id);
-        }
         return courtVenues;
     }
 
@@ -206,12 +195,6 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             }
             return criteriaBuilder.and(predicates.toArray(Predicate[]::new));
         };
-    }
-
-    private void handleIfCourtVenuesV2Empty(String noDataFoundMessage, String id) {
-        String message = (isNotBlank(id)) ? String.format(noDataFoundMessage, id) : noDataFoundMessage;
-        log.error("{} : {}", loggingComponentName, message);
-        throw new ResourceNotFoundException(message);
     }
 
     private Map<String, String> getParentVenueIdsByEpimmsId(List<CourtVenueV2> courtVenues) {

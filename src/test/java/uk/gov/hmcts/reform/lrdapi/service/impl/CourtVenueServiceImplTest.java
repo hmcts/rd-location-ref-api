@@ -358,13 +358,12 @@ class CourtVenueServiceImplTest {
     }
 
     @Test
-    void test_RetrieveCourtVenuesV2ThrowsNotFoundWhenV2VenueLookupIsEmpty() {
+    void test_RetrieveCourtVenuesV2ReturnsEmptyListWhenLookupIsEmpty() {
         when(courtVenueV2Repository.findAll(
             org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(List.of());
 
-        assertThrows(ResourceNotFoundException.class, () ->
-            courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
-                                                          false, courtVenueRequestParam));
+        assertThat(courtVenueV2Service.retrieveCourtVenueDetailsV2(
+            "", null, "AAA2", null, null, null, false, courtVenueRequestParam)).isEmpty();
     }
 
     @Test

@@ -789,6 +789,25 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertThat(response).anyMatch(venue -> "123462".equals(venue.getEpimsId()));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "?epims_ids=NO_MATCH",
+        "?service_code=NO_MATCH",
+        "?mrd_venue_ids=MRD-NO-MATCH",
+        "?region_id=999",
+        "?cluster_id=999",
+        "?mrd_building_location_id=MRD-BLD-999",
+        "?use_mapping_code=TEMPORARY&region_id=999",
+        "?location_type=NO_MATCH"
+    })
+    void retrieveCourtVenuesV2_WithValidFiltersAndNoMatches_ShouldReturnEmptyList(String query)
+        throws JsonProcessingException {
+        final var response = (List<LrdCourtVenueV2Response>)
+            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(query, LrdCourtVenueV2Response[].class, pathV2);
+
+        assertThat(response).isEmpty();
+    }
+
     @Test
     void retrieveCourtVenuesV2_WithSpecialCharactersInLocationType_ShouldReturn400() throws JsonProcessingException {
 

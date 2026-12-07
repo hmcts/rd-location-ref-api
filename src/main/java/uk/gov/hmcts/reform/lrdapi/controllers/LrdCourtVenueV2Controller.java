@@ -66,11 +66,6 @@ public class LrdCourtVenueV2Controller {
         content = @Content
     )
     @ApiResponse(
-        responseCode = "404",
-        description = "No Court Venues found for the request provided",
-        content = @Content
-    )
-    @ApiResponse(
         responseCode = "500",
         description = "Internal Server Error",
         content = @Content
