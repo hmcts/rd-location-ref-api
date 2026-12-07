@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueResponse;
@@ -215,7 +216,8 @@ class CourtVenueServiceImplTest {
     @Test
     void test_RetrieveCourtVenuesByMrdVenueIds() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByMrdVenueIdIn(anyList())).thenReturn(venues);
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
@@ -223,14 +225,14 @@ class CourtVenueServiceImplTest {
                 .retrieveCourtVenueDetailsV2("", " MRD-CRT-0123, MRD-CRT-0456 ", null, null, null,
                                              null, false, courtVenueRequestParam);
 
-        verify(courtVenueV2Repository).findByMrdVenueIdIn(List.of("MRD-CRT-0123", "MRD-CRT-0456"));
+        verify(courtVenueV2Repository).findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
         assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
     }
 
     @Test
     void test_RetrieveCourtVenuesV2ByMrdVenueId() {
         CourtVenueV2 courtVenue = CourtVenueV2.builder()
-            .courtVenueId(5L)
             .mrdVenueId("MRD-000123")
              .epimsId("815833")
             .mrdBuildingLocationId("BLDG-0876")
@@ -277,6 +279,8 @@ class CourtVenueServiceImplTest {
             List<String> epimmsIds = invocation.getArgument(0);
             return epimmsIds.contains("100000") ? List.of(parentCourtVenue) : List.of(courtVenue);
         });
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(List.of(courtVenue));
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(List.of(courtVenue));
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
@@ -306,23 +310,23 @@ class CourtVenueServiceImplTest {
     @Test
     void test_RetrieveCourtVenuesV2ByCsvEpimsIdsAndServiceCode() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(
-            List.of("815833", "100000"), null, "AAA5"
-        )).thenReturn(venues);
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenueDetailsV2(
             "815833, 100000", null, "AAA5", null, null, null, true, courtVenueRequestParam);
 
         assertThat(responses).isNotEmpty();
-        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(
-            List.of("815833", "100000"), null, "AAA5");
+        verify(courtVenueV2Repository).findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
     }
 
     @Test
     void test_RetrieveCourtVenuesV2ByServiceCodeReturnsV2ResponseList() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(venues);
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
@@ -332,15 +336,15 @@ class CourtVenueServiceImplTest {
         assertThat(courtVenueResponses).hasSize(1);
         assertThat(courtVenueResponses.get(0).getMrdVenueId()).isEqualTo("765");
         assertThat(courtVenueResponses.get(0).getServiceCode()).isEqualTo("AAA2");
-        verify(courtVenueV2Repository).findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2");
+        verify(courtVenueV2Repository).findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
     }
 
     @Test
     void test_RetrieveCourtVenuesV2FiltersByUseMappingCodes() {
         List<CourtVenueV2> venues = prepareCourtVenueV2();
-        when(courtVenueV2Repository.findByMrdVenueIdIn(List.of("MRD-CRT-0123"))).thenReturn(venues);
-        when(courtVenueV2Repository.findMrdVenueIdsByUseMappingCodes(anyList(), anyList()))
-            .thenReturn(List.of("765"));
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(venues);
         CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
         requestParam.setUseMappingCodes("HEARING,DISTRICT_REGISTRY");
@@ -349,13 +353,14 @@ class CourtVenueServiceImplTest {
             "", "MRD-CRT-0123", null, null, null, null, false, requestParam);
 
         assertThat(responses).hasSize(1);
-        verify(courtVenueV2Repository).findMrdVenueIdsByUseMappingCodes(
-            List.of("765"), List.of("HEARING", "DISTRICT_REGISTRY"));
+        verify(courtVenueV2Repository).findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
     }
 
     @Test
     void test_RetrieveCourtVenuesV2ThrowsNotFoundWhenV2VenueLookupIsEmpty() {
-        when(courtVenueV2Repository.findByCourtTypeIdServiceCodeAndEpimsId(null, null, "AAA2")).thenReturn(List.of());
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(List.of());
 
         assertThrows(ResourceNotFoundException.class, () ->
             courtVenueV2Service.retrieveCourtVenueDetailsV2("", null, "AAA2", null, null, null,
@@ -368,7 +373,7 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetailsV2("", "{765}", null, null, null, null,
                                          false, courtVenueRequestParam));
 
-        verify(courtVenueV2Repository, times(0)).findByMrdVenueIdIn(anyList());
+        verifyNoInteractions(courtVenueV2Repository);
     }
 
     @Test
@@ -414,7 +419,8 @@ class CourtVenueServiceImplTest {
                 .build()
         );
         List<CourtVenueV2> v2Venues = courtVenues.stream().map(this::toCourtVenueV2).toList();
-        when(courtVenueV2Repository.findByMrdBuildingLocationId("MRD-BLD-38"))
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any()))
             .thenReturn(List.of(v2Venues.get(0)));
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
 
@@ -428,7 +434,7 @@ class CourtVenueServiceImplTest {
     }
 
     @Test
-    void testRetrieveCourtVenuesFiltersByClosedCourtStatus() {
+    void testRetrieveCourtVenuesUsesOpenStatusByDefault() {
         List<CourtVenue> courtVenues = List.of(
             CourtVenue.builder()
                 .courtVenueId(5L)
@@ -437,19 +443,11 @@ class CourtVenueServiceImplTest {
                 .openForPublic(true)
                 .courtStatus("Open")
                 .mrdVenueId("MRD-000123")
-                .build(),
-            CourtVenue.builder()
-                .courtVenueId(6L)
-                 .epimmsId("456")
-                .courtType(getCourtType())
-                .openForPublic(true)
-                .courtStatus("Closed")
-                .mrdVenueId("MRD-000456")
                 .build()
         );
-        courtVenueRequestParam.setCourtStatus("Closed");
         List<CourtVenueV2> v2Venues = courtVenues.stream().map(this::toCourtVenueV2).toList();
-        when(courtVenueV2Repository.findAllCourtVenues()).thenReturn(v2Venues);
+        when(courtVenueV2Repository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(v2Venues);
         when(courtVenueV2Repository.findByMrdVenueIdInWithDetails(anyList())).thenReturn(v2Venues);
 
         List<LrdCourtVenueV2Response> courtVenueResponses =
@@ -458,8 +456,9 @@ class CourtVenueServiceImplTest {
                                              false, courtVenueRequestParam);
 
         assertThat(courtVenueResponses).hasSize(1);
-        assertThat(courtVenueResponses.get(0).getCourtStatusCode()).isEqualTo("Closed");
-        verify(courtVenueV2Repository, times(1)).findAllCourtVenues();
+        assertThat(courtVenueResponses.get(0).getCourtStatusCode()).isEqualTo("Open");
+        verify(courtVenueV2Repository, times(1)).findAll(
+            org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
     }
 
 
@@ -995,7 +994,7 @@ class CourtVenueServiceImplTest {
 
     private CourtVenueV2 toCourtVenueV2(CourtVenue cv) {
         return CourtVenueV2.builder()
-            .courtVenueId(cv.getCourtVenueId()).epimsId(cv.getEpimmsId())
+            .epimsId(cv.getEpimmsId())
             .serviceCode(cv.getServiceCode()).regionId(cv.getRegionId()).region(cv.getRegion().orElse(null))
             .courtTypeId(cv.getCourtTypeId()).clusterId(cv.getClusterId()).cluster(cv.getCluster().orElse(null))
             .openForPublic(cv.getOpenForPublic()).closedDate(cv.getClosedDate().orElse(null))

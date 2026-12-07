@@ -91,6 +91,23 @@ class LrdCourtVenueV2ControllerTest {
     }
 
     @Test
+    void rejectsEpimsAndServiceCodeCombinedWithMrdVenueIds() {
+        assertThrows(InvalidRequestException.class, () ->
+            retrieve("12345", "AAA1", "MRD-12345,MRD-23456", null, null, null, null, null));
+        verifyNoInteractions(courtVenueV2Service);
+    }
+
+    @Test
+    void acceptsEpimsAndServiceCodeWithSecondaryFilters() {
+        retrieve("12345", "AAA1", null, null, null, null, "HEARING", "CTSC");
+
+        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
+            eq("12345"), isNull(), eq("AAA1"), isNull(), isNull(), isNull(), eq(true),
+            any(CourtVenueRequestParam.class)
+        );
+    }
+
+    @Test
     void rejectsInvalidMrdBuildingLocationId() {
         assertThrows(InvalidRequestException.class, () ->
             retrieve(null, null, null, null, null, "not-a-building-id", null, null));
@@ -112,4 +129,5 @@ class LrdCourtVenueV2ControllerTest {
             mrdBuildingLocationId, useMappingCodes, locationType
         );
     }
+
 }

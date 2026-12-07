@@ -86,7 +86,7 @@ public class LrdCourtVenueV2Controller {
         @RequestParam(value = "cluster_id", required = false) Integer clusterId,
         @RequestParam(value = "mrd_building_location_id", required = false) String mrdBuildingLocationId,
 
-        @RequestParam(value = "use_mapping_codes", required = false) String useMappingCodes,
+        @RequestParam(value = "use_mapping_code", required = false) String useMappingCode,
         @RequestParam(value = "location_type", required = false) String locationType) {
 
         log.info("{} : Inside retrieveCourtVenues V2", loggingComponentName);
@@ -106,7 +106,7 @@ public class LrdCourtVenueV2Controller {
         }
 
         CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-        courtVenueRequestParam.setUseMappingCodes(useMappingCodes);
+        courtVenueRequestParam.setUseMappingCodes(useMappingCode);
         courtVenueRequestParam.setLocationType(locationType);
 
         CourtVenueRequestParam result = trimAndValidateCourtVenueV2RequestParam(courtVenueRequestParam);

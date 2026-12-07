@@ -123,7 +123,6 @@ class CourtVenueTest {
         LocalDateTime now = LocalDateTime.now();
 
         CourtVenueV2 courtVenue = CourtVenueV2.builder()
-            .courtVenueId(2L)
             .mrdVenueId("MRD-2")
             .region(region)
             .courtType(courtType)
@@ -131,8 +130,6 @@ class CourtVenueTest {
             .openForPublic(false)
             .dxAddress("dxAddress2")
             .courtOpenDate(now)
-            .createdTime(now)
-            .updatedTime(now)
             .locationType("Court")
             .parentLocation("100")
             .serviceCode("AAA3")
@@ -140,7 +137,6 @@ class CourtVenueTest {
             .appealCentreVenueId("AC456")
             .build();
 
-        assertEquals(2L, courtVenue.getCourtVenueId());
         assertEquals(
             List.of("789", "20", "789"),
             List.of(
