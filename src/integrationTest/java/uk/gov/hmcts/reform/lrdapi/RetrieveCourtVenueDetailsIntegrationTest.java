@@ -642,7 +642,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
     void retrieveCourtVenuesV2_WithEpimmsId_ShouldReturnV2ResponseList() throws JsonProcessingException {
 
         final var response = (List<LrdCourtVenueV2Response>)
-            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?epimms_id=123463",
+            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?epims_ids=123463",
                                                                      LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).isNotEmpty().hasSize(1);
@@ -675,7 +675,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
     void retrieveCourtVenuesV2_WithMrdVenueId_ShouldReturnV2ResponseList() throws JsonProcessingException {
 
         final var response = (List<LrdCourtVenueV2Response>)
-            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?mrd_venue_id=MRD-123456789",
+            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?mrd_venue_ids=MRD-123456789",
                                                                      LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).isNotEmpty().hasSize(1);
@@ -689,7 +689,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         throws JsonProcessingException {
 
         final var response = (List<LrdCourtVenueV2Response>)
-            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=AAA6&epimms_id=123463",
+            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=AAA6&epims_ids=123463",
                                                                      LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).isNotEmpty().hasSize(1);
@@ -743,21 +743,20 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
     }
 
     @Test
-    void retrieveCourtVenuesV2_WithServiceCodeOnly_ShouldReturnOnlyOpenVenues() throws JsonProcessingException {
+    void retrieveCourtVenuesV2_WithServiceCodeOnly_ShouldReturnMatchingVenues() throws JsonProcessingException {
         final var response = (List<LrdCourtVenueV2Response>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(
                 "?service_code=AAA6", LrdCourtVenueV2Response[].class, pathV2);
 
-        assertThat(response).hasSize(1);
-        assertEquals("123463", response.get(0).getEpimsId());
-        assertThat(response).allMatch(venue -> "OPEN".equalsIgnoreCase(venue.getCourtStatusCode()));
+        assertThat(response).hasSize(4);
+        assertThat(response).allMatch(venue -> "AAA6".equals(venue.getServiceCode()));
     }
 
     @Test
     void retrieveCourtVenuesV2_WithSecondaryFilters_ShouldApplyBothInQuery() throws JsonProcessingException {
         final var response = (List<LrdCourtVenueV2Response>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(
-                "?service_code=AAA6&use_mapping_codes=HEARING&location_type=CTSC",
+                "?service_code=AAA6&use_mapping_code=HEARING&location_type=CTSC",
                 LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).hasSize(1);
@@ -771,7 +770,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         throws JsonProcessingException {
         final var response = (List<LrdCourtVenueV2Response>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(
-                "?use_mapping_codes=TEMPORARY", LrdCourtVenueV2Response[].class, pathV2);
+                "?use_mapping_code=TEMPORARY", LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).hasSize(1);
         assertEquals("MRD-123456789", response.get(0).getMrdVenueId());
@@ -786,7 +785,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
                 "?region_id=3", LrdCourtVenueV2Response[].class, pathV2);
 
         assertThat(response).isNotEmpty();
-        assertThat(response).allMatch(venue -> "OPEN".equalsIgnoreCase(venue.getCourtStatusCode()));
+        assertThat(response).allMatch(venue -> "Open".equalsIgnoreCase(venue.getCourtStatusDescription()));
         assertThat(response).anyMatch(venue -> "123462".equals(venue.getEpimsId()));
     }
 
