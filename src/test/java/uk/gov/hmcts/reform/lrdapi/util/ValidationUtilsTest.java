@@ -284,7 +284,6 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setIsCaseManagementLocation("Y");
         courtVenueRequestParam.setLocationType("CTSC");
         courtVenueRequestParam.setIsTemporaryLocation("Y");
-        courtVenueRequestParam.setCourtStatus("Open");
 
 
         validateCourtVenueFilters(courtVenueRequestParam);
@@ -340,30 +339,6 @@ class ValidationUtilsTest {
 
         assertEquals("Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>",
                      exception.getMessage());
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamAllowsCourtStatusValues() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-
-        courtVenueRequestParam.setCourtStatus("Open");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-
-        courtVenueRequestParam.setCourtStatus("Closed");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamInvalidCourtStatus() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-        courtVenueRequestParam.setCourtStatus("Pending");
-
-        InvalidRequestException exception = assertThrows(
-            InvalidRequestException.class,
-            () -> validateCourtVenueFilters(courtVenueRequestParam)
-        );
-
-        assertEquals("Invalid court_status. Allowed values are Open OR Closed", exception.getMessage());
     }
 
     @Test
@@ -435,7 +410,6 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setIsCaseManagementLocation("    Y    ");
         courtVenueRequestParam.setLocationType("     CTSC    ");
         courtVenueRequestParam.setIsTemporaryLocation("Y    ");
-        courtVenueRequestParam.setCourtStatus("    Closed    ");
 
 
         CourtVenueRequestParam response1 = trimCourtVenueRequestParam(courtVenueRequestParam);
@@ -444,9 +418,6 @@ class ValidationUtilsTest {
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getCourtStatus()).isEqualTo("Closed");
-
-
     }
 
     @Test

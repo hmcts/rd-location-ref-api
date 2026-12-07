@@ -19,8 +19,6 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_WITH_SPECIAL_CHAR_REGEX;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COMMA;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_CLOSED;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_STATUS_OPEN;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.COURT_TYPE_ID_START_END_WITH_COMMA;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_ONLY_ONE_OF_GIVEN_PARAM;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SPCL_CHAR;
@@ -28,7 +26,6 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_HEARING_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_TEMPORARY_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_COURT_STATUS;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_MRD_BUILDING_ID;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
@@ -269,7 +266,6 @@ public class ValidationUtils {
             checkSpecialCharacters(requestParam.getLocationType());
         }
         validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
-        validateCourtStatus(requestParam.getCourtStatus());
     }
 
     private static void validateUseMappingCodes(String useMappingCodes) {
@@ -287,14 +283,6 @@ public class ValidationUtils {
     public static void validateMrdBuildingLocationId(String mrdBuildingLocationId) {
         if (mrdBuildingLocationId != null && !isRegexSatisfied(mrdBuildingLocationId, MRD_BUILDING_ID_REGEX)) {
             throw new InvalidRequestException(INVALID_MRD_BUILDING_ID);
-        }
-    }
-
-    private static void validateCourtStatus(String courtStatus) {
-        if (ObjectUtils.isNotEmpty(courtStatus)
-            && !Strings.CI.equals(courtStatus, COURT_STATUS_OPEN)
-            && !Strings.CI.equals(courtStatus, COURT_STATUS_CLOSED)) {
-            throw new InvalidRequestException(INVALID_COURT_STATUS);
         }
     }
 
@@ -320,9 +308,6 @@ public class ValidationUtils {
                                          : null);
         result.setIsTemporaryLocation(ObjectUtils.isNotEmpty(requestParam.getIsTemporaryLocation())
                                          ? StringUtils.strip(requestParam.getIsTemporaryLocation())
-                                         : null);
-        result.setCourtStatus(ObjectUtils.isNotEmpty(requestParam.getCourtStatus())
-                                         ? StringUtils.strip(requestParam.getCourtStatus())
                                          : null);
         return result;
     }

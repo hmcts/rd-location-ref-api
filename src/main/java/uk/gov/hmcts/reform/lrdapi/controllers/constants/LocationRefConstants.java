@@ -102,8 +102,6 @@ public class LocationRefConstants {
     public static final String IS_CASE_MANAGEMENT_LOCATION_N = "N";
     public static final String IS_TEMPORARY_LOCATION_Y = "Y";
     public static final String IS_TEMPORARY_LOCATION_N = "N";
-    public static final String COURT_STATUS_OPEN = "Open";
-    public static final String COURT_STATUS_CLOSED = "Closed";
 
     public static final String FILTER_IS_HEARING_LOCATION =
         "is_hearing_location";
@@ -117,8 +115,6 @@ public class LocationRefConstants {
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =
         "Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>";
-    public static final String INVALID_COURT_STATUS =
-        "Invalid court_status. Allowed values are Open OR Closed";
     public static final String INVALID_USE_MAPPING_CODES =
         "Invalid use_mapping_codes. Expected comma-separated use type codes";
 
