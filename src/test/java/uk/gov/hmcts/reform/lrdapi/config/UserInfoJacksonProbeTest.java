@@ -30,7 +30,8 @@ class UserInfoJacksonProbeTest {
         assertEquals("a", bare.getSub());
         assertEquals("g", bare.getGivenName());
 
-        UserInfo lrd = assertDoesNotThrow(() -> JacksonMapperSupport.createJsonMapper().readValue(JSON, UserInfo.class));
+        UserInfo lrd = assertDoesNotThrow(
+            () -> JacksonMapperSupport.createJsonMapper().readValue(JSON, UserInfo.class));
         assertEquals("a", lrd.getSub());
     }
 
