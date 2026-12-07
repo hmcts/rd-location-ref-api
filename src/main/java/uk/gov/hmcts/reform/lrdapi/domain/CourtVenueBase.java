@@ -27,9 +27,6 @@ import java.util.Optional;
 @EqualsAndHashCode
 public abstract class CourtVenueBase implements Serializable {
 
-    @Column(name = "court_venue_id")
-    private Long courtVenueId;
-
     @Column(name = "service_code")
     private String serviceCode;
 
