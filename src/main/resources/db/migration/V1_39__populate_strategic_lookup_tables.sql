@@ -20,7 +20,7 @@ SET court_name_type_desc = EXCLUDED.court_name_type_desc,
 
 INSERT INTO contact_type (contact_type, contact_type_desc, contact_type_desc_cy)
 VALUES
-   ('CONTACT_SERVICE', 'Contact Service', NULL),
+  ('CONTACT_SERVICE', 'Contact Service', NULL),
     ('BREATHING_SPACE', 'Breathing Space', NULL)
 ON CONFLICT (contact_type) DO UPDATE
 SET contact_type_desc = EXCLUDED.contact_type_desc,
