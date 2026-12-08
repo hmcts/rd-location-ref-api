@@ -176,7 +176,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             }
             if (filterOpenVenues || !useMappingCodes.isEmpty()) {
                 var courtStatus = criteriaBuilder.coalesce(
-                    root.<String>get("courtStatusCode"), root.get("legacyCourtStatus"));
+                    root.<String>get("courtStatusCode"), root.get("courtStatus"));
                 predicates.add(criteriaBuilder.equal(criteriaBuilder.upper(courtStatus), "OPEN"));
             }
             if (!useMappingCodes.isEmpty()) {
@@ -251,8 +251,8 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .serviceCode(courtVenue.getServiceCode())
             .courtStatusCode(courtVenue.getCourtStatusCode())
             .courtStatusDescription(courtStatus != null ? courtStatus.getCourtStatusDesc()
-                : StringUtils.isNotBlank(courtVenue.getLegacyCourtStatus())
-                    ? courtVenue.getLegacyCourtStatus() : courtVenue.getCourtStatusCode())
+                : StringUtils.isNotBlank(courtVenue.getCourtStatus())
+                    ? courtVenue.getCourtStatus() : courtVenue.getCourtStatusCode())
             .courtStatusDescriptionCy(courtStatus != null ? courtStatus.getCourtStatusDescCy() : null)
             .openDate(courtVenue.getCourtOpenDate().map(date -> date.toLocalDate().toString()).orElse(null))
             .closedDate(courtVenue.getClosedDate().map(date -> date.toLocalDate().toString()).orElse(null))
