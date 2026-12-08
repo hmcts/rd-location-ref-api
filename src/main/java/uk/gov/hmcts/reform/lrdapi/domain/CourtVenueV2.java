@@ -14,7 +14,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Immutable;
 
 import java.time.LocalDateTime;
@@ -39,9 +38,6 @@ public class CourtVenueV2 extends CourtVenueBase {
 
     @Column(name = "court_status_code")
     private String courtStatusCode;
-
-    @Formula("court_status")
-    private String legacyCourtStatus;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "court_status_code", referencedColumnName = "court_status_code",
