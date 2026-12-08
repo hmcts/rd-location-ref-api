@@ -140,12 +140,13 @@ public class LrdCourtVenueResponse implements Serializable {
 
         if (nonNull(courtVenue)) {
             this.courtVenueId = courtVenue.getCourtVenueId().toString();
-            courtVenue.getClosedDate().ifPresent(date -> closedDate = date.toString());
+            // Consumers (e.g. CCD) match closed_date / court_open_date as yyyy-MM-dd.
+            courtVenue.getClosedDate().ifPresent(date -> closedDate = date.toLocalDate().toString());
             this.courtAddress = courtVenue.getCourtAddress();
             this.courtLocationCode = courtVenue.getCourtLocationCode();
             this.courtName = courtVenue.getCourtName();
             this.courtStatus = courtVenue.getCourtStatus();
-            courtVenue.getCourtOpenDate().ifPresent(date -> courtOpenDate = date.toString());
+            courtVenue.getCourtOpenDate().ifPresent(date -> courtOpenDate = date.toLocalDate().toString());
             courtVenue.getCluster().ifPresent(cluster -> {
                 clusterId = cluster.getClusterId();
                 clusterName = cluster.getClusterName();
