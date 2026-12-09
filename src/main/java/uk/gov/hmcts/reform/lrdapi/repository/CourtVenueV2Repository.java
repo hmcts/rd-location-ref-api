@@ -7,6 +7,7 @@ import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 
 import java.util.List;
 
+
 public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, String>,
     JpaSpecificationExecutor<CourtVenueV2> {
 

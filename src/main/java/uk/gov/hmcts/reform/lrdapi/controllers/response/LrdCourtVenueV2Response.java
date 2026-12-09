@@ -23,7 +23,7 @@ public class LrdCourtVenueV2Response implements Serializable {
     @JsonProperty("epims_id")
     private String epimsId;
 
-    @JsonProperty("mrd_building_id")
+    @JsonProperty("mrd_building_location_id")
     private String mrdBuildingId;
 
     @JsonProperty("service_code")

@@ -14,6 +14,8 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Immutable;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import java.time.LocalDateTime;
+
 
 /**
  * V1 court venue mapping. Kept for backward compatibility until V1 API is deprecated.
