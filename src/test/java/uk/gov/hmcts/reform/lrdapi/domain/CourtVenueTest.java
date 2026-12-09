@@ -3,9 +3,9 @@ package uk.gov.hmcts.reform.lrdapi.domain;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 
 class CourtVenueTest {
@@ -122,14 +122,13 @@ class CourtVenueTest {
 
         LocalDateTime now = LocalDateTime.now();
 
-        CourtVenueV2 courtVenue = CourtVenueV2.builder()
+        CourtVenue courtVenue = CourtVenue.builder()
             .courtVenueId(2L)
-            .mrdVenueId("MRD-2")
             .siteName("siteName2")
             .region(region)
             .courtType(courtType)
             .cluster(cluster)
-            .openForPublic(false)
+            .openForPublic(Boolean.FALSE)
             .courtAddress("courtAddress2")
             .postcode("AB CDE")
             .phoneNumber("987654321")
@@ -151,21 +150,14 @@ class CourtVenueTest {
             .locationType("Court")
             .parentLocation("100")
             .serviceCode("AAA3")
-            .districtRegistryVenueId("DR456")
-            .appealCentreVenueId("AC456")
             .build();
 
         assertEquals(2L, courtVenue.getCourtVenueId());
         assertEquals("siteName2", courtVenue.getSiteName());
-        assertEquals(
-            List.of("789", "20", "789"),
-            List.of(
-                courtVenue.getRegion().get().getRegionId(),
-                courtVenue.getCourtType().getCourtTypeId(),
-                courtVenue.getCluster().get().getClusterId()
-            )
-        );
-        assertEquals(false, courtVenue.getOpenForPublic());
+        assertEquals("789", courtVenue.getRegion().get().getRegionId());
+        assertEquals("20", courtVenue.getCourtType().getCourtTypeId());
+        assertEquals("789", courtVenue.getCluster().get().getClusterId());
+        assertEquals("false",courtVenue.getOpenForPublic());
         assertEquals("courtAddress2", courtVenue.getCourtAddress());
         assertEquals("AB CDE", courtVenue.getPostcode());
         assertEquals("987654321", courtVenue.getPhoneNumber());
@@ -184,8 +176,6 @@ class CourtVenueTest {
         assertEquals("Court", courtVenue.getLocationType());
         assertEquals("100", courtVenue.getParentLocation());
         assertEquals("AAA3", courtVenue.getServiceCode());
-        assertEquals("DR456", courtVenue.getDistrictRegistryVenueId());
-        assertEquals("AC456", courtVenue.getAppealCentreVenueId());
     }
 
     @Test
