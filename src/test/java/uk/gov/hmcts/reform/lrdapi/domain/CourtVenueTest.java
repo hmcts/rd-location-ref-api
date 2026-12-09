@@ -157,7 +157,7 @@ class CourtVenueTest {
         assertEquals("789", courtVenue.getRegion().get().getRegionId());
         assertEquals("20", courtVenue.getCourtType().getCourtTypeId());
         assertEquals("789", courtVenue.getCluster().get().getClusterId());
-        assertEquals("false",courtVenue.getOpenForPublic());
+        assertEquals(false, courtVenue.getOpenForPublic());
         assertEquals("courtAddress2", courtVenue.getCourtAddress());
         assertEquals("AB CDE", courtVenue.getPostcode());
         assertEquals("987654321", courtVenue.getPhoneNumber());
