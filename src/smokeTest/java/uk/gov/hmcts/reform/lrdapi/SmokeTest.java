@@ -46,8 +46,9 @@ class SmokeTest {
                 .contains("Welcome to the Location Ref Data API");
 
         } else {
-
-            Assertions.fail();
+            int status = response == null ? -1 : response.statusCode();
+            String body = response == null ? "<null response>" : response.body().asString();
+            Assertions.fail("Smoke health check failed: status=" + status + ", body=" + body);
         }
     }
 }

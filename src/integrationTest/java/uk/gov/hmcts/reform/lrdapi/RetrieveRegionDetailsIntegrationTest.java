@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.json.JSONException;
@@ -11,6 +10,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.json.JsonMapper;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdRegionResponse;
 import uk.gov.hmcts.reform.lrdapi.domain.Region;
@@ -185,7 +185,7 @@ class RetrieveRegionDetailsIntegrationTest extends LrdAuthorizationEnabledIntegr
 
     private void responseVerificationForAll(List<LrdRegionResponse> actualData, List<LrdRegionResponse> expectedData)
         throws JsonProcessingException, JSONException {
-        ObjectMapper objectMapper = new ObjectMapper();
+        JsonMapper objectMapper = getObjectMapper();
         String actual = objectMapper.writeValueAsString(actualData);
         String expected = objectMapper.writeValueAsString(expectedData);
         JSONAssert.assertEquals(expected, actual, JSONCompareMode.LENIENT);

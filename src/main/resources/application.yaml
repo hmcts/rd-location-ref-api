@@ -45,6 +45,9 @@ spring:
             client-secret: ${LOCATION_REF_API_S2S_SECRET:}
   jackson:
     date-format: yyyy-MM-dd
+    # Do not enable use-jackson2-defaults: it calls configureForJackson2(), which disables
+    # MapperFeature.DETECT_PARAMETER_NAMES and breaks Feign decoding of idam-java-client
+    # UserInfo (immutable all-args ctor) → UnauthorizedException → HTTP 403 on authenticated APIs.
   flyway:
     enabled: true
     locations: ${LOCATIONS_DB:classpath:db/migration,classpath:db/postgres}
