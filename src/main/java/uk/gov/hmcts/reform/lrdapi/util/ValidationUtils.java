@@ -26,13 +26,11 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_HEARING_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_TEMPORARY_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
-
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_MRD_BUILDING_ID;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_Y;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_BUILDING_ID_REGEX;
-
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ONLY_ONE_PARAM_ORG_SERVICES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.REGEX_FOR_BUILDING_LOCATION_SEARCH;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.REG_EXP_COMMA_DILIMETER;
@@ -252,49 +250,6 @@ public class ValidationUtils {
         if (Strings.CS.startsWith(csvIds, COMMA) || Strings.CS.endsWith(csvIds, COMMA)) {
             throw new InvalidRequestException(String.format(exceptionMessage, csvIds));
         }
-    }
-
-    /**
-     * A util method to check additional filter validation.
-     *
-     * @param requestParam Additional parameters to validate.
-     */
-
-
-    public static void validateCourtVenueFilters(CourtVenueRequestParam requestParam) {
-        validateSingleFilters(requestParam.getIsHearingLocation(), FILTER_IS_HEARING_LOCATION);
-        validateSingleFilters(requestParam.getIsCaseManagementLocation(), FILTER_IS_CASE_MANAGEMENT_LOCATION);
-
-        if (ObjectUtils.isNotEmpty(requestParam.getLocationType())) {
-            checkSpecialCharacters(requestParam.getLocationType());
-        }
-        validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
-    }
-
-    private static void validateSingleFilters(String value, String filterString) {
-        if (value != null
-            && !Strings.CI.equals(value, IS_Y)
-            && !Strings.CI.equals(value, IS_N)) {
-            throw new InvalidRequestException(String.format(INVALID_ADDITIONAL_FILTER, filterString));
-        }
-    }
-
-    public static CourtVenueRequestParam trimCourtVenueRequestParam(CourtVenueRequestParam requestParam) {
-        var result = new CourtVenueRequestParam();
-
-        result.setIsHearingLocation(ObjectUtils.isNotEmpty(requestParam.getIsHearingLocation())
-                                         ? StringUtils.strip(requestParam.getIsHearingLocation())
-                                         : null);
-        result.setIsCaseManagementLocation(ObjectUtils.isNotEmpty(requestParam.getIsCaseManagementLocation())
-                                         ? StringUtils.strip(requestParam.getIsCaseManagementLocation())
-                                         : null);
-        result.setLocationType(ObjectUtils.isNotEmpty(requestParam.getLocationType())
-                                         ? StringUtils.strip(requestParam.getLocationType())
-                                         : null);
-        result.setIsTemporaryLocation(ObjectUtils.isNotEmpty(requestParam.getIsTemporaryLocation())
-                                         ? StringUtils.strip(requestParam.getIsTemporaryLocation())
-                                         : null);
-        return result;
     }
 
     /**
