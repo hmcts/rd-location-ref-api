@@ -1,7 +1,7 @@
 UPDATE court_venue AS venue
 SET mrd_venue_id = fixture.mrd_venue_id
 FROM (VALUES
-    (1, 'MRD-1'),
+    (1, '765'),
     (2, 'MRD-2'),
     (3, 'MRD-3'),
     (4, 'MRD-4'),
