@@ -1,9 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi.domain;
 
-import java.io.Serializable;
-import java.time.LocalDateTime;
-import java.util.Optional;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
@@ -16,10 +12,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Optional;
-
 
 /**
  * Fields shared by the V1 and V2 court venue mappings.
