@@ -13,7 +13,11 @@ import lombok.Setter;
 @Setter
 @Builder
 public class CourtVenueRequestParam {
-    private String useMappingCodes;
+
+    private String isCaseManagementLocation;
+    private String isHearingLocation;
     private String locationType;
-    private String serviceCode;
+    private String isTemporaryLocation;
+    private String useMappingCodes;
+
 }

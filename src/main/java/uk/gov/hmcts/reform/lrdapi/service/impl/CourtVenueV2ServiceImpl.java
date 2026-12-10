@@ -81,10 +81,10 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
     }
 
     protected List<CourtVenueV2> retrieveV2CourtVenues(String epimsIds, String mrdVenueIds, String serviceCode,
-                                                        Integer regionId, Integer clusterId,
-                                                        String buildingLocationId,
-                                                        boolean epimmsIdWithServiceCodePresent,
-                                                        CourtVenueRequestParam courtVenueRequestParam) {
+                                                       Integer regionId, Integer clusterId,
+                                                       String buildingLocationId,
+                                                       boolean epimmsIdWithServiceCodePresent,
+                                                       CourtVenueRequestParam courtVenueRequestParam) {
         boolean epimsAndServiceCodePresent = epimmsIdWithServiceCodePresent
             || isNotBlank(epimsIds) && isNotBlank(serviceCode);
         List<String> epimsIdList = prepareEpimsIds(epimsIds, epimsAndServiceCodePresent);

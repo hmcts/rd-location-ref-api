@@ -3,9 +3,9 @@ package uk.gov.hmcts.reform.lrdapi.domain;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 
 class CourtVenueTest {
@@ -122,36 +122,60 @@ class CourtVenueTest {
 
         LocalDateTime now = LocalDateTime.now();
 
-        CourtVenueV2 courtVenue = CourtVenueV2.builder()
-            .mrdVenueId("MRD-2")
+        CourtVenue courtVenue = CourtVenue.builder()
+            .courtVenueId(2L)
+            .siteName("siteName2")
             .region(region)
             .courtType(courtType)
             .cluster(cluster)
-            .openForPublic(false)
+            .openForPublic(Boolean.FALSE)
+            .courtAddress("courtAddress2")
+            .postcode("AB CDE")
+            .phoneNumber("987654321")
+            .courtLocationCode("courtLocationCode2")
             .dxAddress("dxAddress2")
+            .welshSiteName("welshSiteName2")
+            .welshCourtAddress("welshCourtAddress2")
+            .courtStatus("Open")
             .courtOpenDate(now)
+            .courtName("courtName2")
+            .createdTime(now)
+            .updatedTime(now)
+            .venueName("venueName2")
+            .isCaseManagementLocation("N")
+            .isHearingLocation("Y")
+            .welshVenueName("welshVenueName2")
+            .isTemporaryLocation("Y")
+            .isNightingaleCourt("N")
             .locationType("Court")
             .parentLocation("100")
             .serviceCode("AAA3")
-            .districtRegistryVenueId("DR456")
-            .appealCentreVenueId("AC456")
             .build();
 
-        assertEquals(
-            List.of("789", "20", "789"),
-            List.of(
-                courtVenue.getRegion().get().getRegionId(),
-                courtVenue.getCourtType().getCourtTypeId(),
-                courtVenue.getCluster().get().getClusterId()
-            )
-        );
+        assertEquals(2L, courtVenue.getCourtVenueId());
+        assertEquals("siteName2", courtVenue.getSiteName());
+        assertEquals("789", courtVenue.getRegion().get().getRegionId());
+        assertEquals("20", courtVenue.getCourtType().getCourtTypeId());
+        assertEquals("789", courtVenue.getCluster().get().getClusterId());
         assertEquals(false, courtVenue.getOpenForPublic());
+        assertEquals("courtAddress2", courtVenue.getCourtAddress());
+        assertEquals("AB CDE", courtVenue.getPostcode());
+        assertEquals("987654321", courtVenue.getPhoneNumber());
+        assertEquals("courtLocationCode2", courtVenue.getCourtLocationCode());
         assertEquals("dxAddress2", courtVenue.getDxAddress());
+        assertEquals("welshSiteName2", courtVenue.getWelshSiteName());
+        assertEquals("welshCourtAddress2", courtVenue.getWelshCourtAddress());
+        assertEquals("Open", courtVenue.getCourtStatus());
+        assertEquals("courtName2", courtVenue.getCourtName());
+        assertEquals("venueName2", courtVenue.getVenueName());
+        assertEquals("N", courtVenue.getIsCaseManagementLocation());
+        assertEquals("Y", courtVenue.getIsHearingLocation());
+        assertEquals("welshVenueName2", courtVenue.getWelshVenueName());
+        assertEquals("Y", courtVenue.getIsTemporaryLocation());
+        assertEquals("N", courtVenue.getIsNightingaleCourt());
         assertEquals("Court", courtVenue.getLocationType());
         assertEquals("100", courtVenue.getParentLocation());
         assertEquals("AAA3", courtVenue.getServiceCode());
-        assertEquals("DR456", courtVenue.getDistrictRegistryVenueId());
-        assertEquals("AC456", courtVenue.getAppealCentreVenueId());
     }
 
     @Test

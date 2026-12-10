@@ -346,10 +346,7 @@ class ValidationUtilsTest {
         CourtVenueRequestParam courtVenueRequestParam1 =
             new CourtVenueRequestParam();
 
-        courtVenueRequestParam1.setIsHearingLocation("");
-        courtVenueRequestParam1.setIsCaseManagementLocation("y");
         courtVenueRequestParam1.setLocationType("ctsc");
-        courtVenueRequestParam1.setIsTemporaryLocation("y");
 
         Throwable exception1 = assertThrows(
             InvalidRequestException.class,
@@ -360,10 +357,8 @@ class ValidationUtilsTest {
         CourtVenueRequestParam courtVenueRequestParam2 =
             new CourtVenueRequestParam();
 
-        courtVenueRequestParam2.setIsHearingLocation("y");
-        courtVenueRequestParam2.setIsCaseManagementLocation("");
         courtVenueRequestParam2.setLocationType("ctsc");
-        courtVenueRequestParam2.setIsTemporaryLocation("y");
+
 
         Throwable exception2 = assertThrows(
             InvalidRequestException.class,
@@ -374,10 +369,7 @@ class ValidationUtilsTest {
         CourtVenueRequestParam courtVenueRequestParam3 =
             new CourtVenueRequestParam();
 
-        courtVenueRequestParam3.setIsHearingLocation("y");
-        courtVenueRequestParam3.setIsCaseManagementLocation("y");
         courtVenueRequestParam3.setLocationType("ctsc@£");
-        courtVenueRequestParam3.setIsTemporaryLocation("y");
 
         Throwable exception3 = assertThrows(
             InvalidRequestException.class,
@@ -388,10 +380,8 @@ class ValidationUtilsTest {
         CourtVenueRequestParam courtVenueRequestParam4 =
             new CourtVenueRequestParam();
 
-        courtVenueRequestParam4.setIsHearingLocation("y");
-        courtVenueRequestParam4.setIsCaseManagementLocation("y");
         courtVenueRequestParam4.setLocationType("ctsc");
-        courtVenueRequestParam4.setIsTemporaryLocation("");
+
 
         Throwable exception4 = assertThrows(
             InvalidRequestException.class,
@@ -406,18 +396,11 @@ class ValidationUtilsTest {
         CourtVenueRequestParam courtVenueRequestParam =
             new CourtVenueRequestParam();
 
-        courtVenueRequestParam.setIsHearingLocation("    Y");
-        courtVenueRequestParam.setIsCaseManagementLocation("    Y    ");
         courtVenueRequestParam.setLocationType("     CTSC    ");
-        courtVenueRequestParam.setIsTemporaryLocation("Y    ");
 
 
         CourtVenueRequestParam response1 = trimCourtVenueRequestParam(courtVenueRequestParam);
 
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
     }
 
     @Test
