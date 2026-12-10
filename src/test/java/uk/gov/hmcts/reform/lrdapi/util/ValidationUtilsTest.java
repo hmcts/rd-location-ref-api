@@ -397,10 +397,9 @@ class ValidationUtilsTest {
             new CourtVenueRequestParam();
 
         courtVenueRequestParam.setLocationType("     CTSC    ");
-
+        courtVenueRequestParam.setIsTemporaryLocation("Y    ");
 
         CourtVenueRequestParam response1 = trimCourtVenueRequestParam(courtVenueRequestParam);
-
     }
 
     @Test
@@ -419,6 +418,12 @@ class ValidationUtilsTest {
     void testTrimAndValidateCourtVenueV2RequestParamAcceptsCaseInsensitiveUseMappingCodes() {
         CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
         requestParam.setUseMappingCodes("hearing,case_management,district_registry");
+
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+
 
         assertDoesNotThrow(() -> trimAndValidateCourtVenueV2RequestParam(requestParam));
     }

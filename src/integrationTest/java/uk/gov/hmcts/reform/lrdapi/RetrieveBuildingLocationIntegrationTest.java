@@ -588,12 +588,6 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
             .locationType("Court")
             .parentLocation("366559")
             .welshVenueName("testVenue")
-            .welshCourtName("welshCourtName1")
-            .uprn("1234")
-            .venueOuCode("87675")
-            .mrdBuildingLocationId("8686")
-            .serviceUrl("https://serviceurl.com")
-            .factUrl("https://facturl.com")
             .serviceCode("AAA2")
             .build();
 
