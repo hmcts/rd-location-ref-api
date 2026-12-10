@@ -13,7 +13,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LrdOrgInfoServiceResponseTest {
 
@@ -33,7 +35,7 @@ class LrdOrgInfoServiceResponseTest {
         service.setOrgSubBusinessArea(orgSubBusArea);
         service.setOrgBusinessArea(orgBusinessArea);
         service.setJurisdiction(jurisdiction);
-        service.setLastUpdate(LocalDateTime.now());
+        service.setLastUpdate(LocalDateTime.of(2023, 10, 5, 12, 0, 0, 123_000_000));
         ServiceToCcdCaseTypeAssoc serviceToCcdCaseTypeAssoc = new ServiceToCcdCaseTypeAssoc();
         serviceToCcdCaseTypeAssoc.setId(1L);
         serviceToCcdCaseTypeAssoc.setCcdCaseType("CCDCASETYPE1");
@@ -44,5 +46,7 @@ class LrdOrgInfoServiceResponseTest {
         service.setServiceToCcdCaseTypeAssocs(serviceToCcdCaseTypeAssocs);
         LrdOrgInfoServiceResponse response = new LrdOrgInfoServiceResponse(service);
         assertNotNull(response);
+        assertEquals("2023-10-05T12:00:00", response.getLastUpdate());
+        assertTrue(response.getLastUpdate().matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"));
     }
 }

@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import uk.gov.hmcts.reform.lrdapi.domain.Service;
 import uk.gov.hmcts.reform.lrdapi.domain.ServiceToCcdCaseTypeAssoc;
 
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
@@ -15,6 +17,9 @@ import static java.util.stream.Collectors.toList;
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LrdOrgInfoServiceResponse {
+
+    private static final DateTimeFormatter LAST_UPDATE_FORMAT =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     @JsonProperty("service_id")
     protected Long serviceId;
@@ -70,7 +75,10 @@ public class LrdOrgInfoServiceResponse {
             this.ccdCaseTypes = service.getServiceToCcdCaseTypeAssocs().stream()
                 .map(ServiceToCcdCaseTypeAssoc::getCcdCaseType)
                 .collect(toList());
-            this.lastUpdate = service.getLastUpdate().toString();
+            // Always include seconds (LocalDateTime#toString omits :00) for consumer regexes.
+            this.lastUpdate = service.getLastUpdate()
+                .truncatedTo(ChronoUnit.SECONDS)
+                .format(LAST_UPDATE_FORMAT);
         }
 
     }

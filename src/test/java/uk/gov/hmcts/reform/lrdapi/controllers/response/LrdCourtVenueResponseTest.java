@@ -151,8 +151,8 @@ class LrdCourtVenueResponseTest {
         assertNotNull(courtVenueResponse.getVenueName());
         assertNotNull(courtVenueResponse.getIsCaseManagementLocation());
         assertNotNull(courtVenueResponse.getIsHearingLocation());
-        assertEquals(now.toString(), courtVenueResponse.getClosedDate());
-        assertEquals(now.toString(), courtVenueResponse.getCourtOpenDate());
+        assertEquals(now.toLocalDate().toString(), courtVenueResponse.getClosedDate());
+        assertEquals(now.toLocalDate().toString(), courtVenueResponse.getCourtOpenDate());
         assertNotNull(courtVenueResponse.getWelshVenueName());
         assertNotNull(courtVenueResponse.getIsTemporaryLocation());
         assertNotNull(courtVenueResponse.getIsNightingaleCourt());
