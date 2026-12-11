@@ -33,6 +33,10 @@ class RetrieveCourtVenuesByServiceCodeV2FunctionalTest extends AuthorizationFunc
         assertThat(response).isNotEmpty();
         assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).contains("AAA6");
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).doesNotContainNull();
+        assertThat(response).anySatisfy(r -> {
+            assertThat(r.getMrdVenueId()).isNotNull();
+            assertThat(r.getEpimsId()).isNotNull();
+        });
     }
 
     @Test

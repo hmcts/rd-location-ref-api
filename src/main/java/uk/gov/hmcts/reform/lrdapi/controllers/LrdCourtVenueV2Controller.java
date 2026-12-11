@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
@@ -38,7 +38,7 @@ public class LrdCourtVenueV2Controller {
     private String loggingComponentName;
 
     @Autowired
-    CourtVenueService courtVenueService;
+    CourtVenueV2Service courtVenueV2Service;
 
     @Operation(
         summary = "This API will retrieve V2 Court Venues for given Service Code",
@@ -79,7 +79,7 @@ public class LrdCourtVenueV2Controller {
         String trimmedServiceCode = validateServiceCode(serviceCode);
 
         log.info("{} : Calling retrieveCourtVenuesByServiceCodeV2", loggingComponentName);
-        List<LrdCourtVenueV2Response> response = courtVenueService
+        List<LrdCourtVenueV2Response> response = courtVenueV2Service
             .retrieveCourtVenuesByServiceCodeV2(trimmedServiceCode);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);

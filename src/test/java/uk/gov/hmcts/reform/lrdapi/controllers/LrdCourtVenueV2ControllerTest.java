@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
@@ -31,7 +31,7 @@ class LrdCourtVenueV2ControllerTest {
     LrdCourtVenueV2Controller lrdCourtVenueV2Controller;
 
     @Mock
-    CourtVenueService courtVenueServiceMock;
+    CourtVenueV2Service courtVenueServiceMock;
 
     @Test
     void testGetCourtVenuesByServiceCodeV2Returns200() throws MissingServletRequestParameterException {
