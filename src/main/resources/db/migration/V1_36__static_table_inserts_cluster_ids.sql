@@ -24,4 +24,3 @@ values(
         '24',
         'Northern Ireland',
         now());
-
