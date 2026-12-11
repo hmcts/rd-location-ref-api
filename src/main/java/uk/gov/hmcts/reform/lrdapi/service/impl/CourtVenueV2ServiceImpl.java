@@ -1,9 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.service.impl;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
@@ -43,8 +40,8 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
     @Value("${loggingComponentName}")
     private String loggingComponentName;
     @Override
-    public List<LrdCourtVenueV2Response> retrieveCourtVenuesByServiceCodeV2(String serviceCode) {
-        String trimmedServiceCode = validateServiceCode(serviceCode);
+    public List<LrdCourtVenueV2Response> retrieveCourtVenuesByServiceCodeV2(String trimmedServiceCode) {
+
         String serviceCodeIgnoreCase = trimmedServiceCode.toUpperCase();
 
         log.info("{} : Obtaining court venues v2 for service code: {}", loggingComponentName, trimmedServiceCode);
@@ -60,17 +57,6 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
         return buildCourtVenueV2Responses(courtVenues);
     }
 
-    public static String validateServiceCode(String serviceCode) {
-        String trimmedServiceCode = StringUtils.strip(serviceCode);
-
-        if (isBlank(trimmedServiceCode)) {
-            throw new InvalidRequestException("No service code provided");
-        }
-        if (isFalse(isRegexSatisfied(trimmedServiceCode, ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE))) {
-            throw new InvalidRequestException(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR);
-        }
-        return trimmedServiceCode;
-    }
 
     private void handleIfCourtVenuesEmpty(BooleanSupplier courtVenueResponseVerifier,
                                           String noDataFoundMessage,
@@ -158,11 +144,11 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .clusterName(cluster != null ? cluster.getClusterName() : null)
             .clusterNameCy(cluster != null ? cluster.getWelshClusterName() : null)
             .locationType(courtVenue.getLocationType())
-            .courtUse(courtUse)
             .parentLocation(courtVenue.getParentLocation())
             .parentVenueId(getParentVenueId(courtVenue.getParentLocation(), parentVenueIdsByEpimmsId))
             .districtRegistryVenueId(courtVenue.getDistrictRegistryVenueId())
             .appealCentreVenueId(courtVenue.getAppealCentreVenueId())
+            .courtUse(courtUse)
             .referenceCodes(referenceCodes)
             .urls(urls)
             .names(courtVenue.getNames().stream().map(this::toNameResponse).toList())
