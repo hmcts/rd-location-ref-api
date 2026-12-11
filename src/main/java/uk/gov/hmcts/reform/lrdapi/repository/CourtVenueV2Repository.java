@@ -25,23 +25,9 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         LEFT JOIN FETCH cv.uses
         LEFT JOIN FETCH cv.urls
         LEFT JOIN FETCH cv.referenceCodes
-        where upper(cv.mrdVenueId) in (:mrdVenueIds)
-        """)
-    List<CourtVenueV2> findByMrdVenueIdInWithDetails(List<String> mrdVenueIds);
-
-    @Query("""
-        select distinct cv from court_venue_v2 cv
-        LEFT JOIN FETCH cv.region
-        LEFT JOIN FETCH cv.cluster
-        LEFT JOIN FETCH cv.courtStatusRef
-        LEFT JOIN FETCH cv.names
-        LEFT JOIN FETCH cv.addresses
-        LEFT JOIN FETCH cv.contacts
-        LEFT JOIN FETCH cv.uses
-        LEFT JOIN FETCH cv.urls
-        LEFT JOIN FETCH cv.referenceCodes
         where upper(cv.serviceCode) = upper(:serviceCode)
         """)
     List<CourtVenueV2> findByServiceCode(String serviceCode);
+
 
 }

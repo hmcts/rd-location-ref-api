@@ -27,6 +27,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static uk.gov.hmcts.reform.lrdapi.service.impl.CourtVenueServiceImpl.validateServiceCode;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isRegexSatisfied;
 
+
 @RequestMapping(
     path = "/refdata/location/v2/court-venues"
 )
@@ -84,4 +85,5 @@ public class LrdCourtVenueV2Controller {
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+
 }

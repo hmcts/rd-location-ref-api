@@ -149,7 +149,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
                 );
 
         assertNotNull(actualResponse);
-        assertEquals(actualResponse, expectedResponse);
+        assertEquals(expectedResponse, actualResponse);
     }
 
     @ParameterizedTest
@@ -579,7 +579,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
             .postcode("AB11 6LT")
             .courtAddress("AB1, 48 HUNTLY STREET, ABERDEEN")
             .courtVenueId("1")
-            .mrdVenueId("MRD-1")
+            .mrdVenueId("765")
             .venueName("venueName1")
             .isCaseManagementLocation("Y")
             .isHearingLocation("Y")

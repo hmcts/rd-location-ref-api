@@ -23,14 +23,20 @@ public class LrdCourtVenueV2Response implements Serializable {
     @JsonProperty("epims_id")
     private String epimsId;
 
-    @JsonProperty("mrd_building_id")
+    @JsonProperty("mrd_building_location_id")
     private String mrdBuildingId;
 
     @JsonProperty("service_code")
     private String serviceCode;
 
-    @JsonProperty("court_status")
-    private String courtStatus;
+    @JsonProperty("court_status_code")
+    private String courtStatusCode;
+
+    @JsonProperty("court_status_description")
+    private String courtStatusDescription;
+
+    @JsonProperty("court_status_description_cy")
+    private String courtStatusDescriptionCy;
 
     @JsonProperty("open_date")
     private String openDate;
@@ -39,22 +45,34 @@ public class LrdCourtVenueV2Response implements Serializable {
     private String closedDate;
 
     @JsonProperty("open_for_public")
-    private String openForPublic;
+    private Boolean openForPublic;
 
     @JsonProperty("dx_address")
     private String dxAddress;
 
-    @JsonProperty("region")
-    private String region;
+    @JsonProperty("region_id")
+    private String regionId;
 
-    @JsonProperty("cluster")
-    private String cluster;
+    @JsonProperty("region_name")
+    private String regionName;
+
+    @JsonProperty("region_name_cy")
+    private String regionNameCy;
+
+    @JsonProperty("cluster_id")
+    private String clusterId;
+
+    @JsonProperty("cluster_name")
+    private String clusterName;
+
+    @JsonProperty("cluster_name_cy")
+    private String clusterNameCy;
 
     @JsonProperty("location_type")
     private String locationType;
 
     @JsonProperty("court_use")
-    private CourtUse courtUse;
+    private List<String> courtUse;
 
     @JsonProperty("parent_location")
     private String parentLocation;
@@ -68,14 +86,11 @@ public class LrdCourtVenueV2Response implements Serializable {
     @JsonProperty("appeal_centre_venue_id")
     private String appealCentreVenueId;
 
-    @JsonProperty("venue_ou_code")
-    private String venueOuCode;
+    @JsonProperty("reference_codes")
+    private List<ReferenceCode> referenceCodes;
 
-    @JsonProperty("service_url")
-    private String serviceUrl;
-
-    @JsonProperty("fact_url")
-    private String factUrl;
+    @JsonProperty("urls")
+    private List<Url> urls;
 
     @JsonProperty("names")
     private List<Name> names;
@@ -91,25 +106,23 @@ public class LrdCourtVenueV2Response implements Serializable {
     @NoArgsConstructor
     @AllArgsConstructor
     @EqualsAndHashCode
-    public static class CourtUse implements Serializable {
+    public static class ReferenceCode implements Serializable {
+        @JsonProperty("type")
+        private String type;
+        @JsonProperty("code")
+        private String code;
+    }
 
-        @JsonProperty("is_hearing_location")
-        private boolean hearingLocation;
-
-        @JsonProperty("is_case_mgmt_location")
-        private boolean caseManagementLocation;
-
-        @JsonProperty("is_district_registry")
-        private boolean districtRegistry;
-
-        @JsonProperty("is_temporary_location")
-        private boolean temporaryLocation;
-
-        @JsonProperty("is_nightingale_court")
-        private boolean nightingaleCourt;
-
-        @JsonProperty("is_appeal_centre")
-        private boolean appealCentre;
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @EqualsAndHashCode
+    public static class Url implements Serializable {
+        @JsonProperty("type")
+        private String type;
+        @JsonProperty("url")
+        private String urlValue;
     }
 
     @Getter
@@ -118,15 +131,12 @@ public class LrdCourtVenueV2Response implements Serializable {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class Name implements Serializable {
-
         @JsonProperty("type")
         private String type;
-
         @JsonProperty("language")
         private String language;
-
         @JsonProperty("name")
-        private String name;
+        private String nameValue;
     }
 
     @Getter
@@ -135,19 +145,14 @@ public class LrdCourtVenueV2Response implements Serializable {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class Address implements Serializable {
-
         @JsonProperty("type")
         private String type;
-
         @JsonProperty("address")
-        private String address;
-
+        private String addressValue;
         @JsonProperty("post_code")
         private String postCode;
-
         @JsonProperty("uprn")
         private String uprn;
-
         @JsonProperty("language")
         private String language;
     }
@@ -158,13 +163,10 @@ public class LrdCourtVenueV2Response implements Serializable {
     @AllArgsConstructor
     @EqualsAndHashCode
     public static class Contact implements Serializable {
-
         @JsonProperty("method")
         private String method;
-
         @JsonProperty("type")
         private String type;
-
         @JsonProperty("value")
         private String value;
     }
