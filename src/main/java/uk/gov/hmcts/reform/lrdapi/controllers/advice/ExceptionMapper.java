@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants;
 import uk.gov.hmcts.reform.lrdapi.exception.ForbiddenException;
@@ -70,6 +71,12 @@ public class ExceptionMapper {
         return errorDetailsResponseEntity(ex, BAD_REQUEST, ErrorConstants.INVALID_REQUEST_EXCEPTION.getErrorMessage());
     }
 
+    @ExceptionHandler(InvalidServiceCodeException.class)
+    public ResponseEntity<Object> handleInvalidServiceCodeException(
+        InvalidServiceCodeException ex) {
+        return errorDetailsResponseEntity(ex, BAD_REQUEST, ex.getMessage());
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Object> httpMessageNotReadableExceptionError(HttpMessageNotReadableException ex) {
         return errorDetailsResponseEntity(ex, BAD_REQUEST, ErrorConstants.MALFORMED_JSON.getErrorMessage());
@@ -109,6 +116,11 @@ public class ExceptionMapper {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<Object> handleMissingServletRequestParameterException(Exception ex) {
+        return errorDetailsResponseEntity(ex, BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<Object> handleHandlerMethodValidationException(Exception ex) {
         return errorDetailsResponseEntity(ex, BAD_REQUEST, ex.getMessage());
     }
 

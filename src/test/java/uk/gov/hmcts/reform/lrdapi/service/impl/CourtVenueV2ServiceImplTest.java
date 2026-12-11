@@ -3,13 +3,10 @@ package uk.gov.hmcts.reform.lrdapi.service.impl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.Cluster;
@@ -35,7 +32,6 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR;
 
 @ExtendWith(MockitoExtension.class)
 class CourtVenueV2ServiceImplTest {
@@ -62,7 +58,7 @@ class CourtVenueV2ServiceImplTest {
         when(courtVenueV2Repository.findByServiceCode("AAA6")).thenReturn(List.of(courtVenue));
         when(courtVenueV2Repository.findByEpimsIdIn(List.of("366559"))).thenReturn(List.of(parentVenue));
 
-        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2(" aaa6 ");
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("aaa6");
 
         assertThat(responses).hasSize(1);
         LrdCourtVenueV2Response response = responses.get(0);
@@ -70,34 +66,36 @@ class CourtVenueV2ServiceImplTest {
         assertThat(response.getEpimsId()).isEqualTo("12345");
         assertThat(response.getMrdBuildingId()).isEqualTo("MRD-BLD-1");
         assertThat(response.getServiceCode()).isEqualTo("AAA6");
-        assertThat(response.getCourtStatus()).isEqualTo("OPEN");
+        assertThat(response.getCourtStatusCode()).isEqualTo("OPEN");
+        assertThat(response.getCourtStatusDescription()).isEqualTo("Open");
         assertThat(response.getOpenDate()).isEqualTo("2020-01-01");
         assertThat(response.getClosedDate()).isEqualTo("2025-12-31");
-        assertThat(response.getOpenForPublic()).isEqualTo("YES");
+        assertThat(response.getOpenForPublic()).isTrue();
         assertThat(response.getDxAddress()).isEqualTo("DX 123");
-        assertThat(response.getRegion()).isEqualTo("7");
-        assertThat(response.getCluster()).isEqualTo("8");
+        assertThat(response.getRegionId()).isEqualTo("7");
+        assertThat(response.getRegionName()).isEqualTo("Region 7");
+        assertThat(response.getClusterId()).isEqualTo("8");
+        assertThat(response.getClusterName()).isEqualTo("Cluster 8");
         assertThat(response.getLocationType()).isEqualTo("CTSC");
         assertThat(response.getParentLocation()).isEqualTo("366559");
         assertThat(response.getParentVenueId()).isEqualTo("MRD-PARENT");
         assertThat(response.getDistrictRegistryVenueId()).isEqualTo("DR-1");
         assertThat(response.getAppealCentreVenueId()).isEqualTo("AC-1");
-        assertThat(response.getVenueOuCode()).isEqualTo("VOU123");
-        assertThat(response.getServiceUrl()).isEqualTo("https://service.example.gov.uk");
-        assertThat(response.getFactUrl()).isEqualTo("https://fact.example.gov.uk");
+        assertThat(response.getReferenceCodes()).containsExactly(
+            LrdCourtVenueV2Response.ReferenceCode.builder().type("VENUE_OU_CODE").code("VOU123").build());
+        assertThat(response.getUrls()).containsExactlyInAnyOrder(
+            LrdCourtVenueV2Response.Url.builder()
+                .type("SERVICE").urlValue("https://service.example.gov.uk").build(),
+            LrdCourtVenueV2Response.Url.builder()
+                .type("FACT").urlValue("https://fact.example.gov.uk").build());
 
-        assertThat(response.getCourtUse().isHearingLocation()).isTrue();
-        assertThat(response.getCourtUse().isCaseManagementLocation()).isTrue();
-        assertThat(response.getCourtUse().isTemporaryLocation()).isFalse();
-        assertThat(response.getCourtUse().isDistrictRegistry()).isFalse();
-        assertThat(response.getCourtUse().isNightingaleCourt()).isFalse();
-        assertThat(response.getCourtUse().isAppealCentre()).isFalse();
+        assertThat(response.getCourtUse()).containsExactly("CASE_MANAGEMENT", "hearing");
 
         assertThat(response.getNames()).containsExactly(
-            LrdCourtVenueV2Response.Name.builder().type("SITE").language("EN").name("Site Name").build());
+            LrdCourtVenueV2Response.Name.builder().type("SITE").language("EN").nameValue("Site Name").build());
         assertThat(response.getAddresses()).containsExactly(
             LrdCourtVenueV2Response.Address.builder()
-                .type("MAILING").address("1 Street").postCode("AB1 2CD").uprn("123").language("EN").build());
+                .type("MAILING").addressValue("1 Street").postCode("AB1 2CD").uprn("123").language("EN").build());
         assertThat(response.getContacts()).containsExactly(
             LrdCourtVenueV2Response.Contact.builder()
                 .method("EMAIL").type("CONTACT").value("test@example.gov.uk").build());
@@ -113,25 +111,6 @@ class CourtVenueV2ServiceImplTest {
             () -> courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("AAA1"));
 
         assertEquals("No court venues found for the given service code AAA1", ex.getMessage());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " ", "   "})
-    void retrieveCourtVenuesByServiceCodeV2_blankServiceCode_throwsInvalidRequest(String serviceCode) {
-        InvalidRequestException ex = assertThrows(InvalidRequestException.class,
-            () -> courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2(serviceCode));
-
-        assertEquals("No service code provided", ex.getMessage());
-        verify(courtVenueV2Repository, never()).findByServiceCode(org.mockito.ArgumentMatchers.anyString());
-    }
-
-    @Test
-    void retrieveCourtVenuesByServiceCodeV2_invalidServiceCode_throwsInvalidRequest() {
-        InvalidRequestException ex = assertThrows(InvalidRequestException.class,
-            () -> courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("@ABC"));
-
-        assertEquals(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR, ex.getMessage());
-        verify(courtVenueV2Repository, never()).findByServiceCode(org.mockito.ArgumentMatchers.anyString());
     }
 
     @Test
@@ -154,7 +133,7 @@ class CourtVenueV2ServiceImplTest {
             .mrdBuildingLocationId("MRD-BLD-1")
             .serviceCode("AAA6")
             .courtStatusCode("OPEN")
-            .courtStatusRef(new CourtStatus("Open", "Ar Agor", "OPEN"))
+            .courtStatusRef(new CourtStatus("OPEN", "Open", "Ar Agor"))
             .courtOpenDate(LocalDateTime.of(2020, 1, 1, 0, 0))
             .closedDate(LocalDateTime.of(2025, 12, 31, 0, 0))
             .openForPublic(Boolean.TRUE)

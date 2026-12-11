@@ -124,6 +124,20 @@ class ExceptionMapperTest {
     }
 
     @Test
+    void test_handle_invalid_service_code_exception() {
+        InvalidServiceCodeException invalidServiceCodeException =
+            new InvalidServiceCodeException("Invalid service code");
+
+        ResponseEntity<Object> responseEntity =
+            exceptionMapper.handleInvalidServiceCodeException(invalidServiceCodeException);
+
+        assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+        ErrorResponse errorResponse = (ErrorResponse) responseEntity.getBody();
+        assertEquals("Invalid service code", errorResponse.getErrorMessage());
+        assertEquals("Invalid service code", errorResponse.getErrorDescription());
+    }
+
+    @Test
     void test_handle_external_api_exception() {
         LrdApiException externalApiException = mock(LrdApiException.class);
         ResponseEntity<Object> responseEntity = exceptionMapper.getExceptionError(externalApiException);

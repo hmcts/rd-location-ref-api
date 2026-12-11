@@ -117,26 +117,28 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
 
         assertThat(enrichedVenue.getEpimsId()).isEqualTo("123463");
         assertThat(enrichedVenue.getMrdBuildingId()).isEqualTo("MRD-BLD-385");
-        assertThat(enrichedVenue.getCourtStatus()).isEqualTo("OPEN");
+        assertThat(enrichedVenue.getCourtStatusCode()).isEqualTo("OPEN");
         assertThat(enrichedVenue.getLocationType()).isEqualTo("CTSC");
-        assertThat(enrichedVenue.getRegion()).isEqualTo("4");
-        assertThat(enrichedVenue.getCluster()).isEqualTo("1");
-        assertThat(enrichedVenue.getVenueOuCode()).isEqualTo("VOU123456");
-        assertThat(enrichedVenue.getServiceUrl()).isEqualTo("https://service.example.gov.uk");
-        assertThat(enrichedVenue.getFactUrl()).isEqualTo("https://fact.example.gov.uk");
+        assertThat(enrichedVenue.getRegionId()).isEqualTo("4");
+        assertThat(enrichedVenue.getClusterId()).isEqualTo("1");
+        assertThat(enrichedVenue.getReferenceCodes()).contains(
+            LrdCourtVenueV2Response.ReferenceCode.builder()
+                .type("VENUE_OU_CODE").code("VOU123456").build());
+        assertThat(enrichedVenue.getUrls()).extracting(
+            LrdCourtVenueV2Response.Url::getType,
+            LrdCourtVenueV2Response.Url::getUrlValue
+        ).containsExactlyInAnyOrder(
+            tuple("SERVICE", "https://service.example.gov.uk"),
+            tuple("FACT", "https://fact.example.gov.uk")
+        );
 
-        assertThat(enrichedVenue.getCourtUse().isHearingLocation()).isTrue();
-        assertThat(enrichedVenue.getCourtUse().isCaseManagementLocation()).isTrue();
-        assertThat(enrichedVenue.getCourtUse().isTemporaryLocation()).isFalse();
-        assertThat(enrichedVenue.getCourtUse().isNightingaleCourt()).isFalse();
-        assertThat(enrichedVenue.getCourtUse().isDistrictRegistry()).isFalse();
-        assertThat(enrichedVenue.getCourtUse().isAppealCentre()).isFalse();
+        assertThat(enrichedVenue.getCourtUse()).containsExactly("CASE_MANAGEMENT", "HEARING");
 
         assertThat(enrichedVenue.getNames()).hasSize(3);
         assertThat(enrichedVenue.getNames()).extracting(
             LrdCourtVenueV2Response.Name::getType,
             LrdCourtVenueV2Response.Name::getLanguage,
-            LrdCourtVenueV2Response.Name::getName
+            LrdCourtVenueV2Response.Name::getNameValue
         ).containsExactlyInAnyOrder(
             tuple("SITE", "EN", "Aberdeen Tribunal Hearing Centre 7"),
             tuple("COURT", "EN", "ABERDEEN TRIBUNAL HEARING CENTRE 23"),
@@ -145,7 +147,8 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
 
         assertThat(enrichedVenue.getAddresses()).hasSize(1);
         assertThat(enrichedVenue.getAddresses().get(0).getType()).isEqualTo("MAILING");
-        assertThat(enrichedVenue.getAddresses().get(0).getAddress()).isEqualTo("AB7, 54 HUNTLY STREET, ABERDEEN");
+        assertThat(enrichedVenue.getAddresses().get(0).getAddressValue())
+            .isEqualTo("AB7, 54 HUNTLY STREET, ABERDEEN");
         assertThat(enrichedVenue.getAddresses().get(0).getPostCode()).isEqualTo("AB11 1TY");
         assertThat(enrichedVenue.getAddresses().get(0).getUprn()).isEqualTo("100070123456");
         assertThat(enrichedVenue.getAddresses().get(0).getLanguage()).isEqualTo("EN");
@@ -176,16 +179,16 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
     }
 
     @Test
-    void returnsCourtVenuesByNullLiteralServiceCodeV2WithStatusCode_404() throws JsonProcessingException {
+    void returnsCourtVenuesByNullLiteralServiceCodeV2WithStatusCode_400() throws JsonProcessingException {
 
         Map<String, Object> errorResponseMap = (Map<String, Object>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=null",
                                                                      ErrorResponse.class, V2_PATH);
         assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.NOT_FOUND);
+        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
         ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals("No court venues found for the given service code null",
-                     errorResponse.getErrorDescription());
+        assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
+        assertEquals("No service code provided", errorResponse.getErrorDescription());
     }
 
     @Test
@@ -196,8 +199,8 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
         assertNotNull(errorResponseMap);
         assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
         ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals(MISSING_SERVICE_CODE_MESSAGE, errorResponse.getErrorMessage());
-        assertEquals(MISSING_SERVICE_CODE_MESSAGE, errorResponse.getErrorDescription());
+        assertEquals(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR, errorResponse.getErrorMessage());
+        assertEquals(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR, errorResponse.getErrorDescription());
     }
 
     @Test
@@ -207,18 +210,20 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
 
         assertNotNull(errorResponseMap);
         assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
+        ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
+        assertEquals(MISSING_SERVICE_CODE_MESSAGE, errorResponse.getErrorMessage());
     }
 
     @Test
-    void returnsCourtVenuesByBlankServiceCodeV2WithStatusCode_500() throws JsonProcessingException {
+    void returnsCourtVenuesByBlankServiceCodeV2WithStatusCode_400() throws JsonProcessingException {
         Map<String, Object> errorResponseMap = (Map<String, Object>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=",
                                                                      ErrorResponse.class, V2_PATH);
         assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
         ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals(UNKNOWN_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
-        assertEquals("400 BAD_REQUEST \"Validation failure\"", errorResponse.getErrorDescription());
+        assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
+        assertEquals("No service code provided", errorResponse.getErrorDescription());
     }
 
     @Test

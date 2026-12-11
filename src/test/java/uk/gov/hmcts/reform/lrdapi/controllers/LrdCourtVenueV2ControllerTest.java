@@ -8,8 +8,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
+import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidServiceCodeException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
@@ -23,6 +23,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR;
 
 @ExtendWith(MockitoExtension.class)
 class LrdCourtVenueV2ControllerTest {
@@ -34,7 +35,7 @@ class LrdCourtVenueV2ControllerTest {
     CourtVenueV2Service courtVenueServiceMock;
 
     @Test
-    void testGetCourtVenuesByServiceCodeV2Returns200() throws MissingServletRequestParameterException {
+    void testGetCourtVenuesByServiceCodeV2Returns200() {
         LrdCourtVenueV2Response courtVenueResponse = LrdCourtVenueV2Response.builder()
             .mrdVenueId("MRD-123456789")
             .serviceCode("BFA1")
@@ -63,13 +64,20 @@ class LrdCourtVenueV2ControllerTest {
 
     @Test
     void testGetCourtVenuesByServiceCodeV2WithInvalidServiceCodeThrows400() {
-        MissingServletRequestParameterException exception = assertThrows(
-            MissingServletRequestParameterException.class,
+        InvalidServiceCodeException exception = assertThrows(
+            InvalidServiceCodeException.class,
             () -> lrdCourtVenueV2Controller.retrieveCourtVenuesByServiceCodeV2("@AB_C"),
-            "Expected MissingServletRequestParameterException"
+            "Expected InvalidServiceCodeException"
         );
-        assertThat(exception.getMessage()).isEqualTo(
-            "Required request parameter 'service_code' for method parameter type String is not present"
+        assertThat(exception.getMessage()).isEqualTo(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR);
+        verifyNoInteractions(courtVenueServiceMock);
+    }
+
+    @Test
+    void testGetCourtVenuesByServiceCodeV2WithNullServiceCodeThrows400() {
+        assertInvalidRequestMessage(
+            () -> lrdCourtVenueV2Controller.retrieveCourtVenuesByServiceCodeV2("null"),
+            "No service code provided"
         );
         verifyNoInteractions(courtVenueServiceMock);
     }
