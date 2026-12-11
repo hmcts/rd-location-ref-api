@@ -1,8 +1,8 @@
 
 insert into cluster(
-  cluster_id,
-  cluster_name,
-  created_time
+cluster_id,
+cluster_name,
+created_time
 )
 values(
         '19',
