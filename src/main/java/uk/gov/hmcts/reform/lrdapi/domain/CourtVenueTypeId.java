@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi.domain;
 
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
