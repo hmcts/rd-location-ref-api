@@ -107,69 +107,64 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
 
     private LrdCourtVenueV2Response buildCourtVenueV2Response(CourtVenueV2 courtVenue,
                                                               Map<String, String> parentVenueIdsByEpimmsId) {
-        List<String> courtUseCodes = courtVenue.getUses().stream()
+        List<String> courtUse = courtVenue.getUses().stream()
             .map(CourtVenueUse::getUseType)
             .filter(StringUtils::isNotBlank)
-            .map(String::toUpperCase)
-            .collect(Collectors.toSet())
-            .stream()
+            .distinct()
             .sorted()
             .toList();
+        if (courtUse.isEmpty()) {
+            courtUse = List.of();
+        }
+
+        List<LrdCourtVenueV2Response.ReferenceCode> referenceCodes = courtVenue.getReferenceCodes().stream()
+            .filter(r -> StringUtils.isNotBlank(r.getType()) && StringUtils.isNotBlank(r.getValue()))
+            .map(r -> LrdCourtVenueV2Response.ReferenceCode.builder().type(r.getType()).code(r.getValue()).build())
+            .toList();
+        if (referenceCodes.isEmpty()) {
+            referenceCodes = List.of();
+        }
+
+        List<LrdCourtVenueV2Response.Url> urls = courtVenue.getUrls().stream()
+            .filter(u -> StringUtils.isNotBlank(u.getType()) && StringUtils.isNotBlank(u.getUrl()))
+            .map(u -> LrdCourtVenueV2Response.Url.builder().type(u.getType()).urlValue(u.getUrl()).build())
+            .toList();
+        if (urls.isEmpty()) {
+            urls = List.of();
+        }
 
         var region = courtVenue.getRegion().orElse(null);
         var cluster = courtVenue.getCluster().orElse(null);
         var courtStatus = courtVenue.getCourtStatusRef();
-        String courtStatusValue = StringUtils.isNotBlank(courtVenue.getCourtStatusCode())
-            ? courtVenue.getCourtStatusCode()
-            : courtStatus != null ? courtStatus.getCourtStatusCode()
-                : courtVenue.getCourtStatus();
-
-        String venueOuCode = courtVenue.getReferenceCodes().stream()
-            .filter(r -> "VENUE_OU_CODE".equalsIgnoreCase(r.getType()) && StringUtils.isNotBlank(r.getValue()))
-            .map(r -> r.getValue())
-            .findFirst()
-            .orElse(null);
-
-        String serviceUrl = courtVenue.getUrls().stream()
-            .filter(u -> "SERVICE".equalsIgnoreCase(u.getType()) && StringUtils.isNotBlank(u.getUrl()))
-            .map(u -> u.getUrl())
-            .findFirst()
-            .orElse(null);
-
-        String factUrl = courtVenue.getUrls().stream()
-            .filter(u -> "FACT".equalsIgnoreCase(u.getType()) && StringUtils.isNotBlank(u.getUrl()))
-            .map(u -> u.getUrl())
-            .findFirst()
-            .orElse(null);
 
         return LrdCourtVenueV2Response.builder()
             .mrdVenueId(courtVenue.getMrdVenueId())
             .epimsId(courtVenue.getEpimsId())
             .mrdBuildingId(courtVenue.getMrdBuildingLocationId())
             .serviceCode(courtVenue.getServiceCode())
-            .courtStatus(courtStatusValue)
+            .courtStatusCode(courtVenue.getCourtStatusCode())
+            .courtStatusDescription(courtStatus != null ? courtStatus.getCourtStatusDesc()
+                                        : StringUtils.isNotBlank(courtVenue.getCourtStatus())
+                ? courtVenue.getCourtStatus() : courtVenue.getCourtStatusCode())
+            .courtStatusDescriptionCy(courtStatus != null ? courtStatus.getCourtStatusDescCy() : null)
             .openDate(courtVenue.getCourtOpenDate().map(date -> date.toLocalDate().toString()).orElse(null))
             .closedDate(courtVenue.getClosedDate().map(date -> date.toLocalDate().toString()).orElse(null))
-            .openForPublic(courtVenue.getOpenForPublic() == null ? null : (courtVenue.getOpenForPublic() ? "YES" : "NO"))
+            .openForPublic(courtVenue.getOpenForPublic())
             .dxAddress(courtVenue.getDxAddress())
-            .region(courtVenue.getRegionId())
-            .cluster(courtVenue.getClusterId())
+            .regionId(courtVenue.getRegionId())
+            .regionName(region != null ? region.getDescription() : null)
+            .regionNameCy(region != null ? region.getWelshDescription() : null)
+            .clusterId(courtVenue.getClusterId())
+            .clusterName(cluster != null ? cluster.getClusterName() : null)
+            .clusterNameCy(cluster != null ? cluster.getWelshClusterName() : null)
             .locationType(courtVenue.getLocationType())
-            .courtUse(LrdCourtVenueV2Response.CourtUse.builder()
-                .hearingLocation(courtUseCodes.contains("HEARING"))
-                .caseManagementLocation(courtUseCodes.contains("CASE_MANAGEMENT"))
-                .districtRegistry(courtUseCodes.contains("DISTRICT_REGISTRY"))
-                .temporaryLocation(courtUseCodes.contains("TEMPORARY_LOCATION"))
-                .nightingaleCourt(courtUseCodes.contains("NIGHTINGALE_COURT"))
-                .appealCentre(courtUseCodes.contains("APPEAL_CENTRE"))
-                .build())
+            .courtUse(courtUse)
             .parentLocation(courtVenue.getParentLocation())
             .parentVenueId(getParentVenueId(courtVenue.getParentLocation(), parentVenueIdsByEpimmsId))
             .districtRegistryVenueId(courtVenue.getDistrictRegistryVenueId())
             .appealCentreVenueId(courtVenue.getAppealCentreVenueId())
-            .venueOuCode(venueOuCode)
-            .serviceUrl(serviceUrl)
-            .factUrl(factUrl)
+            .referenceCodes(referenceCodes)
+            .urls(urls)
             .names(courtVenue.getNames().stream().map(this::toNameResponse).toList())
             .addresses(courtVenue.getAddresses().stream().map(this::toAddressResponse).toList())
             .contacts(courtVenue.getContacts().stream().map(this::toContactResponse).toList())
@@ -178,12 +173,12 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
 
     private LrdCourtVenueV2Response.Name toNameResponse(CourtVenueName name) {
         return LrdCourtVenueV2Response.Name.builder()
-            .type(name.getType()).language(name.getLanguage()).name(name.getName()).build();
+            .type(name.getType()).language(name.getLanguage()).nameValue(name.getName()).build();
     }
 
     private LrdCourtVenueV2Response.Address toAddressResponse(CourtVenueAddress address) {
         return LrdCourtVenueV2Response.Address.builder()
-            .type(address.getType()).address(address.getAddress()).postCode(address.getPostCode())
+            .type(address.getType()).addressValue(address.getAddress()).postCode(address.getPostCode())
             .uprn(address.getUprn()).language(address.getLanguage()).build();
     }
 
