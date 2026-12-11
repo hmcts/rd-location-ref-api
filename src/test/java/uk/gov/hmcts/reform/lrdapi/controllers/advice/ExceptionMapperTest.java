@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import uk.gov.hmcts.reform.lrdapi.exception.ForbiddenException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -125,6 +124,20 @@ class ExceptionMapperTest {
     }
 
     @Test
+    void test_handle_invalid_service_code_exception() {
+        InvalidServiceCodeException invalidServiceCodeException =
+            new InvalidServiceCodeException("Invalid service code");
+
+        ResponseEntity<Object> responseEntity =
+            exceptionMapper.handleInvalidServiceCodeException(invalidServiceCodeException);
+
+        assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
+        ErrorResponse errorResponse = (ErrorResponse) responseEntity.getBody();
+        assertEquals("Invalid service code", errorResponse.getErrorMessage());
+        assertEquals("Invalid service code", errorResponse.getErrorDescription());
+    }
+
+    @Test
     void test_handle_external_api_exception() {
         LrdApiException externalApiException = mock(LrdApiException.class);
         ResponseEntity<Object> responseEntity = exceptionMapper.getExceptionError(externalApiException);
@@ -154,16 +167,6 @@ class ExceptionMapperTest {
         assertEquals(duplicateKeyException.getMessage(), ((ErrorResponse) responseEntity.getBody())
             .getErrorDescription());
 
-    }
-
-    @Test
-    void test_handle_handler_method_validation_exception() {
-        HandlerMethodValidationException exception = mock(HandlerMethodValidationException.class);
-
-        ResponseEntity<Object> responseEntity = exceptionMapper.handleHandlerMethodValidationException(exception);
-
-        assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
-        assertEquals(exception.getMessage(), ((ErrorResponse) responseEntity.getBody()).getErrorDescription());
     }
 
 }
