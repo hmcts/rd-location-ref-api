@@ -20,6 +20,7 @@ public class LocationRefConstants {
     public static final String ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE = "[0-9a-zA-Z]+";
     public static final String REGION_NAME_REGEX = "^[a-zA-Z' -]+";
     public static final String NUMERIC_REGEX = "\\d+";
+    public static final String MRD_VENUE_ID_REGEX = "^[A-Za-z0-9-]+$";
     public static final String MRD_BUILDING_ID_REGEX = "^MRD-BLD-\\d+$";
     public static final String BAD_REQUEST_STR = "Bad Request - ";
     public static final String EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED = BAD_REQUEST_STR
@@ -101,8 +102,6 @@ public class LocationRefConstants {
     public static final String IS_CASE_MANAGEMENT_LOCATION_N = "N";
     public static final String IS_TEMPORARY_LOCATION_Y = "Y";
     public static final String IS_TEMPORARY_LOCATION_N = "N";
-    public static final String COURT_STATUS_OPEN = "Open";
-    public static final String COURT_STATUS_CLOSED = "Closed";
 
     public static final String FILTER_IS_HEARING_LOCATION =
         "is_hearing_location";
@@ -115,9 +114,9 @@ public class LocationRefConstants {
     public static final String INVALID_ADDITIONAL_FILTER =
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =
-        "Invalid mrd_building_id. Expected format is MRD-BLD-<digits>";
-    public static final String INVALID_COURT_STATUS =
-        "Invalid court_status. Allowed values are Open OR Closed";
+        "Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>";
+    public static final String INVALID_USE_MAPPING_CODES =
+        "Invalid use_mapping_codes. Expected comma-separated use type codes";
 
     public static final String IS_Y = "Y";
     public static final String IS_N = "N";
@@ -125,11 +124,13 @@ public class LocationRefConstants {
     public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE = "Please provide only 1 of 4 values of params:"
         + " (1.epimms_id and [court_type_id or service_code]), (2.region_id), (3.cluster_id), "
         + "(4.court_venue_name).";
-    public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2 = "Please provide only 1 of 5 values of params:"
-        + " (1.epimms_id and [court_type_id or service_code]), (2.mrd_venue_id), (3.region_id), (4.cluster_id), "
-        + "(5.court_venue_name).";
+    public static final String ONLY_ONE_PARAM_REQUIRED_COURT_VENUE_V2 = "Please provide only 1 of 5"
+        + " values of params: (1. epims_ids and/or service_code), (2. region_id), (3. cluster_id), "
+        + "(4. mrd_venue_ids), (5. mrd_building_location_id)";
 
     public static final String EPPIMS_ID_WITH_COURT_TYPE = "epimms_id_with_court_type";
+    public static final String EPIMS_ID_WITH_SERVICE_CODE = "epimms_id_with_service_code";
+
     public static final String ONLY_ONE_PARAM_REQUIRED_REGION  = "region, regionId";
     public static final String ONLY_ONE_PARAM_REQUIRED_BUILDING_LOCATION =
         "epimms_id, building_location_name, region_id, cluster_id";

@@ -35,7 +35,8 @@ ON CONFLICT (mrd_venue_id, contact_method_code, contact_type) DO NOTHING;
 INSERT INTO court_venue_use_mapping (mrd_venue_id, use_type)
 VALUES
     ('MRD-123456789', 'CASE_MANAGEMENT'),
-    ('MRD-123456789', 'HEARING')
+    ('MRD-123456789', 'HEARING'),
+    ('MRD-123456789', 'TEMPORARY')
 ON CONFLICT (mrd_venue_id, use_type) DO NOTHING;
 
 INSERT INTO court_venue_reference_code (mrd_venue_id, reference_code_type, reference_code)
