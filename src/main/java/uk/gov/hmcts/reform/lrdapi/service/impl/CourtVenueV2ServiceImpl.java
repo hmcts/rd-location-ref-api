@@ -1,13 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi.service.impl;
 
-import java.util.List;
-import java.util.Map;
-import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
-
-import static org.apache.commons.lang3.ObjectUtils.isEmpty;
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +15,14 @@ import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
+
+import static org.apache.commons.lang3.ObjectUtils.isEmpty;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+
 @Slf4j
 @Service
 public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
@@ -33,6 +33,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
 
     @Value("${loggingComponentName}")
     private String loggingComponentName;
+
     @Override
     public List<LrdCourtVenueV2Response> retrieveCourtVenuesByServiceCodeV2(String trimmedServiceCode) {
 
