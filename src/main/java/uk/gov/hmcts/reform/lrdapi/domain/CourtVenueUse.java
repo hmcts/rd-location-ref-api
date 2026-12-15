@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Immutable;
 
+
 @Entity(name = "court_venue_use")
 @Table(name = "court_venue_use_mapping")
 @Immutable

@@ -149,7 +149,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
                 );
 
         assertNotNull(actualResponse);
-        assertEquals(actualResponse, expectedResponse);
+        assertEquals(expectedResponse, actualResponse);
     }
 
     @ParameterizedTest
