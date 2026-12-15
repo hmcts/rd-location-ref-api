@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.service;
 
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueResponse;
-import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenuesByServiceCodeResponse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
 
@@ -22,16 +21,11 @@ public interface CourtVenueService {
      * @return list of court venues
      */
     List<LrdCourtVenueResponse> retrieveCourtVenueDetails(String epimmsId, Integer courtTypeId, String serviceCode,
-                                                          Integer regionId, Integer clusterId,
-                                                          String courtVenueName,
+                                                          Integer regionId,Integer clusterId, String courtVenueName,
                                                           boolean epimmsIdWithCourtTypeOrServiceCodePresent,
                                                           CourtVenueRequestParam courtVenueRequestParam);
 
     List<LrdCourtVenueResponse> retrieveCourtVenuesBySearchString(String searchString, String courtTypeId,
                                                                   String serviceCode,
                                                                   CourtVenueRequestParam requestParam);
-
-    List<LrdCourtVenueV2Response> retrieveCourtVenuesBySearchStringV2(String searchString, String courtTypeId,
-                                                                      String serviceCode,
-                                                                      CourtVenueRequestParam requestParam);
 }

@@ -185,11 +185,20 @@ public class LrdCourtVenueResponse implements Serializable {
         }
     }
 
-    private String toYesNo(Boolean value) {
+    private String toYesNo(String value) {
         if (value == null) {
             return null;
         }
-        return Boolean.TRUE.equals(value) ? "Y" : "N";
+        if ("Y".equalsIgnoreCase(value) || "N".equalsIgnoreCase(value)) {
+            return value.toUpperCase();
+        }
+        if ("true".equalsIgnoreCase(value)) {
+            return "Y";
+        }
+        if ("false".equalsIgnoreCase(value)) {
+            return "N";
+        }
+        return value;
     }
 
 }

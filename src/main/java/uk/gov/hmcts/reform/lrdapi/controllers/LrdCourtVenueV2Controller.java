@@ -19,16 +19,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtTypeId;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkSpecialCharacters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchAddressTypes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchLanguageCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchNameTypes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchString;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateServiceCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCode;
 
 @RequestMapping(
     path = "/refdata/location/v2/court-venues"
@@ -46,7 +48,7 @@ public class LrdCourtVenueV2Controller {
     private String loggingComponentName;
 
     @Autowired
-    CourtVenueService courtVenueService;
+    CourtVenueV2Service courtVenueV2Service;
 
     @Operation(
         summary = "This endpoint will be used for V2 Court Venues search based on partial query.",
@@ -75,65 +77,67 @@ public class LrdCourtVenueV2Controller {
                 + "only allowed and String should contain minimum three chars.",
             required = true)
         String searchString,
-        @RequestParam(value = "court-type-id", required = false)
-        @Parameter(name = "court-type-id",
-            description = "Alphabets and Numeric values only allowed in comma separated format. <br/><br/>"
-                + DEPRECATED_COURT_TYPE_ID, deprecated = true)
-        String courtTypeId,
-        @RequestParam(value = "service_code", required = false)
-        @Parameter(name = "service_code",
+        @RequestParam(value = "search_name_types", required = false)
+        @Parameter(name = "search_name_types",
+            description = "SITE / COURT / VENUE expected in comma separated format. ")
+        String searchNameTypes,
+        @RequestParam(value = "search_address_types", required = false)
+        @Parameter(name = "search_address_types",
+            description = "Address type codes (e.g. MAILING) in comma separated format.")
+        String searchAddressTypes,
+        @RequestParam(value = "search_language_codes", required = false)
+        @Parameter(name = "search_language_codes",
+            description = "Language codes (e.g. EN, CY) in comma separated format. Defaults to EN when not provided.")
+        String searchLanguageCodes,
+        @RequestParam(value = "service_codes", required = false)
+        @Parameter(name = "service_codes",
             description = "Alphabets and Numeric values only allowed in comma separated format")
-        String serviceCode,
-        @RequestParam(value = "is_hearing_location", required = false)
-        @Parameter(name = "is_hearing_location", description = "Allowed values are \"Y\" or \"N\"")
-        String isHearingLocation,
-        @RequestParam(value = "is_case_management_location", required = false)
-        @Parameter(name = "is_case_management_location", description = "Allowed values are \"Y\" or \"N\"")
-        String isCaseManagementLocation,
+        String serviceCodes,
         @RequestParam(value = "location_type", required = false)
         @Parameter(name = "location_type", description = "Allowed values include CTSC, NBC, Court, CCBC")
         String locationType,
-        @RequestParam(value = "is_temporary_location", required = false)
-        @Parameter(name = "is_temporary_location", description = "Allowed values are \"Y\" or \"N\"")
-        String isTemporaryLocation,
-        @RequestParam(value = "is_nightingale_court", required = false)
-        @Parameter(name = "is_nightingale_court", description = "Allowed values are \"Y\" or \"N\"")
-        String isNightingaleCourt,
-        @RequestParam(value = "is_district_registry", required = false)
-        @Parameter(name = "is_district_registry", description = "Allowed values are \"Y\" or \"N\"")
-        String isDistrictRegistry,
-        @RequestParam(value = "is_appeal_centre", required = false)
-        @Parameter(name = "is_appeal_centre", description = "Allowed values are \"Y\" or \"N\"")
-        String isAppealCentre
+        @RequestParam(value = "use_mapping_code", required = false) String useMappingCode
     ) {
         log.info("{} : Inside retrieveCourtVenuesBySearchStringV2", loggingComponentName);
         String trimmedSearchString = searchString.strip();
         validateSearchString(trimmedSearchString);
-        if (StringUtils.isNotBlank(courtTypeId)) {
-            validateCourtTypeId(courtTypeId);
+
+        if (StringUtils.isNotBlank(searchAddressTypes)) {
+            validateSearchAddressTypes(searchAddressTypes);
         }
 
-        if (StringUtils.isNotBlank(serviceCode)) {
-            validateServiceCodes(serviceCode);
+        if (StringUtils.isNotBlank(searchLanguageCodes)) {
+            validateSearchLanguageCodes(searchLanguageCodes);
         }
 
-        CourtVenueRequestParam requestParam = CourtVenueRequestParam
-            .builder()
-            .isHearingLocation(isHearingLocation)
-            .isCaseManagementLocation(isCaseManagementLocation)
-            .locationType(locationType)
-            .isTemporaryLocation(isTemporaryLocation)
-            .isNightingaleCourt(isNightingaleCourt)
-            .isDistrictRegistry(isDistrictRegistry)
-            .isAppealCentre(isAppealCentre)
-            .build();
-        CourtVenueRequestParam result = trimCourtVenueRequestParam(requestParam);
+        if (StringUtils.isNotBlank(searchNameTypes)) {
+            validateSearchNameTypes(searchNameTypes);
+        }
 
-        validateCourtVenueFilters(result);
+        if (StringUtils.isNotBlank(serviceCodes)) {
+            validateServiceCodes(serviceCodes);
+        }
+
+        if (StringUtils.isNotBlank(locationType)) {
+            checkSpecialCharacters(locationType);
+        }
+
+        if (StringUtils.isNotBlank(useMappingCode)) {
+            validateUseMappingCode(useMappingCode);
+        }
 
         log.info("{} : Calling retrieveCourtVenuesBySearchStringV2", loggingComponentName);
-        var lrdCourtVenueResponses = courtVenueService.retrieveCourtVenuesBySearchStringV2(
-            trimmedSearchString, courtTypeId, serviceCode, result);
+
+        var lrdCourtVenueResponses = courtVenueV2Service.retrieveCourtVenuesBySearchStringV2(
+            trimmedSearchString,
+            searchAddressTypes,
+            searchLanguageCodes,
+            searchNameTypes,
+            serviceCodes,
+            locationType,
+            useMappingCode
+        );
+
         return ResponseEntity.status(HttpStatus.OK).body(lrdCourtVenueResponses);
     }
 

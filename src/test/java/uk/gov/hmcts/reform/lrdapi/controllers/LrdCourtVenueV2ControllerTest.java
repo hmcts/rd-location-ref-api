@@ -2,9 +2,6 @@ package uk.gov.hmcts.reform.lrdapi.controllers;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -12,17 +9,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
-import uk.gov.hmcts.reform.lrdapi.service.CourtVenueService;
+import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -34,54 +28,67 @@ class LrdCourtVenueV2ControllerTest {
     LrdCourtVenueV2Controller lrdCourtVenueV2Controller;
 
     @Mock
-    CourtVenueService courtVenueServiceMock;
+    CourtVenueV2Service courtVenueV2ServiceMock;
 
     @Test
     void testGetCourtVenuesBySearchStringV2Returns200() {
         ResponseEntity<List<LrdCourtVenueV2Response>> responseEntity =
             lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
                 " ABC ",
-                "17",
+                "SITE,COURT",
+                "MAILING",
+                "EN,CY",
                 "AAA6",
-                "Y",
-                "N",
                 "Court",
-                "N",
-                "N",
-                "N",
-                "N"
+                "HEARING"
             );
 
         assertNotNull(responseEntity);
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
-        ArgumentCaptor<CourtVenueRequestParam> requestParamCaptor =
-            ArgumentCaptor.forClass(CourtVenueRequestParam.class);
-        verify(courtVenueServiceMock, times(1)).retrieveCourtVenuesBySearchStringV2(
-            eq("ABC"),
-            eq("17"),
-            eq("AAA6"),
-            requestParamCaptor.capture()
+        verify(courtVenueV2ServiceMock, times(1)).retrieveCourtVenuesBySearchStringV2(
+            "ABC",
+            "MAILING",
+            "EN,CY",
+            "SITE,COURT",
+            "AAA6",
+            "Court",
+            "HEARING"
         );
+    }
 
-        CourtVenueRequestParam requestParam = requestParamCaptor.getValue();
-        assertThat(requestParam.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(requestParam.getIsCaseManagementLocation()).isEqualTo("N");
-        assertThat(requestParam.getLocationType()).isEqualTo("Court");
-        assertThat(requestParam.getIsTemporaryLocation()).isEqualTo("N");
-        assertThat(requestParam.getIsNightingaleCourt()).isEqualTo("N");
-        assertThat(requestParam.getIsDistrictRegistry()).isEqualTo("N");
-        assertThat(requestParam.getIsAppealCentre()).isEqualTo("N");
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithOnlySearchStringReturns200() {
+        ResponseEntity<List<LrdCourtVenueV2Response>> responseEntity =
+            lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
+                "ABC",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            );
+
+        assertNotNull(responseEntity);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+
+        verify(courtVenueV2ServiceMock, times(1)).retrieveCourtVenuesBySearchStringV2(
+            "ABC",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
     }
 
     @Test
     void testGetCourtVenuesBySearchStringV2WithInvalidSearchStringThrows400() {
         assertThrows(InvalidRequestException.class, () ->
             lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
-                "",
-                null,
-                null,
-                null,
+                "AB",
                 null,
                 null,
                 null,
@@ -89,6 +96,8 @@ class LrdCourtVenueV2ControllerTest {
                 null,
                 null
             ));
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -97,32 +106,83 @@ class LrdCourtVenueV2ControllerTest {
             lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
                 "ABC",
                 null,
+                null,
+                null,
                 "AB$",
                 null,
-                null,
+                null
+            ));
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithInvalidNameTypesThrows400() {
+        assertThrows(InvalidRequestException.class, () ->
+            lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
+                "ABC",
+                "SITE$",
                 null,
                 null,
                 null,
                 null,
                 null
             ));
-        verify(courtVenueServiceMock, times(0)).retrieveCourtVenuesBySearchStringV2(
-            any(),
-            any(),
-            any(),
-            any()
-        );
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "is_nightingale_court,Invalid is_nightingale_court. Allowed values are Y OR N",
-        "is_district_registry,Invalid is_district_registry. Allowed values are Y OR N",
-        "is_appeal_centre,Invalid is_appeal_centre. Allowed values are Y OR N"
-    })
-    void testGetCourtVenuesBySearchStringV2WithInvalidCourtUseFilterThrows400(String filterName,
-                                                                              String expectedMessage) {
-        InvalidRequestException exception = assertThrows(InvalidRequestException.class, () ->
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithInvalidAddressTypesThrows400() {
+        assertThrows(InvalidRequestException.class, () ->
+            lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
+                "ABC",
+                null,
+                "MAIL$ING",
+                null,
+                null,
+                null,
+                null
+            ));
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithInvalidLanguageCodesThrows400() {
+        assertThrows(InvalidRequestException.class, () ->
+            lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
+                "ABC",
+                null,
+                null,
+                "EN$",
+                null,
+                null,
+                null
+            ));
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithInvalidLocationTypeThrows400() {
+        assertThrows(InvalidRequestException.class, () ->
+            lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
+                "ABC",
+                null,
+                null,
+                null,
+                null,
+                "Court$",
+                null
+            ));
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testGetCourtVenuesBySearchStringV2WithInvalidUseMappingCodeThrows400() {
+        assertThrows(InvalidRequestException.class, () ->
             lrdCourtVenueV2Controller.retrieveCourtVenuesBySearchStringV2(
                 "ABC",
                 null,
@@ -130,18 +190,9 @@ class LrdCourtVenueV2ControllerTest {
                 null,
                 null,
                 null,
-                null,
-                filterName.equals("is_nightingale_court") ? "@" : null,
-                filterName.equals("is_district_registry") ? "@" : null,
-                filterName.equals("is_appeal_centre") ? "@" : null
+                "HEARING$"
             ));
-
-        assertEquals(expectedMessage, exception.getMessage());
-        verify(courtVenueServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
-            any(),
-            any(),
-            any(),
-            any()
-        );
+        verify(courtVenueV2ServiceMock, never()).retrieveCourtVenuesBySearchStringV2(
+            any(), any(), any(), any(), any(), any(), any());
     }
 }

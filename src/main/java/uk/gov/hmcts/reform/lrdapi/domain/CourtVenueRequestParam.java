@@ -23,6 +23,6 @@ public class CourtVenueRequestParam {
     private String isAppealCentre;
     private String mrdBuildingId;
     private String courtStatus;
-
+    private String useMappingCodes;
 
 }
