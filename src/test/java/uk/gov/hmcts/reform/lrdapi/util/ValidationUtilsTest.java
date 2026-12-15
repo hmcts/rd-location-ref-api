@@ -23,8 +23,13 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.findInvalidIdentif
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchAddressTypes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchLanguageCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchNameTypes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchStringForBuildingLocationDetails;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateServiceCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCode;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCodes;
 
 class ValidationUtilsTest {
 
@@ -282,9 +287,6 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setIsCaseManagementLocation("Y");
         courtVenueRequestParam.setLocationType("CTSC");
         courtVenueRequestParam.setIsTemporaryLocation("Y");
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-385");
-        courtVenueRequestParam.setCourtStatus("Open");
-
 
         validateCourtVenueFilters(courtVenueRequestParam);
 
@@ -322,54 +324,6 @@ class ValidationUtilsTest {
         validateCourtVenueFilters(courtVenueRequestParam);
 
         assertTrue(true);
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamAllowsVariableLengthMrdBuildingIdDigits() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-1");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-12345");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamInvalidMrdBuildingId() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-ABC");
-
-        InvalidRequestException exception = assertThrows(
-            InvalidRequestException.class,
-            () -> validateCourtVenueFilters(courtVenueRequestParam)
-        );
-
-        assertEquals("Invalid mrd_building_id. Expected format is MRD-BLD-<digits>", exception.getMessage());
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamAllowsCourtStatusValues() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-
-        courtVenueRequestParam.setCourtStatus("Open");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-
-        courtVenueRequestParam.setCourtStatus("Closed");
-        assertDoesNotThrow(() -> validateCourtVenueFilters(courtVenueRequestParam));
-    }
-
-    @Test
-    void testValidateCourtVenueRequestParamInvalidCourtStatus() {
-        CourtVenueRequestParam courtVenueRequestParam = new CourtVenueRequestParam();
-        courtVenueRequestParam.setCourtStatus("Pending");
-
-        InvalidRequestException exception = assertThrows(
-            InvalidRequestException.class,
-            () -> validateCourtVenueFilters(courtVenueRequestParam)
-        );
-
-        assertEquals("Invalid court_status. Allowed values are Open OR Closed", exception.getMessage());
     }
 
     @Test
@@ -441,19 +395,13 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setIsCaseManagementLocation("    Y    ");
         courtVenueRequestParam.setLocationType("     CTSC    ");
         courtVenueRequestParam.setIsTemporaryLocation("Y    ");
-        courtVenueRequestParam.setMrdBuildingId("    MRD-BLD-385    ");
-        courtVenueRequestParam.setCourtStatus("    Closed    ");
-
 
         CourtVenueRequestParam response1 = trimCourtVenueRequestParam(courtVenueRequestParam);
 
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getMrdBuildingId()).isEqualTo("MRD-BLD-385");
-        assertThat(response1.getCourtStatus()).isEqualTo("Closed");
-
+        assertThat(response1.getIsCaseManagementLocation()).isEqualTo("Y");
+        assertThat(response1.getLocationType()).isEqualTo("CTSC");
+        assertThat(response1.getIsTemporaryLocation()).isEqualTo("Y");
 
     }
 
@@ -482,6 +430,59 @@ class ValidationUtilsTest {
             InvalidRequestException.class,
             () -> validateServiceCodes("AAA3, AB_4")
         );
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithValidCodes_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateUseMappingCodes("HEARING,CASE_MANAGEMENT"));
+        assertDoesNotThrow(() -> validateUseMappingCode("HEARING"));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithBlank_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateUseMappingCodes(null));
+        assertDoesNotThrow(() -> validateUseMappingCodes(""));
+        assertDoesNotThrow(() -> validateUseMappingCode("  "));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithInvalidCode_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateUseMappingCodes("HEARING$"));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithCommaAtEnd_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateUseMappingCodes("HEARING,"));
+    }
+
+    @Test
+    void testValidateSearchNameTypes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchNameTypes("SITE,COURT,VENUE"));
+    }
+
+    @Test
+    void testValidateSearchNameTypes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchNameTypes("SITE$"));
+    }
+
+    @Test
+    void testValidateSearchAddressTypes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchAddressTypes("MAILING"));
+    }
+
+    @Test
+    void testValidateSearchAddressTypes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchAddressTypes("MAIL,ING$"));
+    }
+
+    @Test
+    void testValidateSearchLanguageCodes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchLanguageCodes("EN,CY"));
+    }
+
+    @Test
+    void testValidateSearchLanguageCodes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchLanguageCodes("EN,"));
     }
 
     private List<String> getSingleInvalidIdList() {

@@ -19,5 +19,4 @@ public class CourtVenueRequestParam {
     private String locationType;
     private String isTemporaryLocation;
 
-
 }

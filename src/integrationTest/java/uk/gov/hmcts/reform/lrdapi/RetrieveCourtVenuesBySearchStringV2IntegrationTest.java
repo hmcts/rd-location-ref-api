@@ -29,7 +29,7 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
     void shouldRetrieveCourtVenuesByServiceCodeWithStatusCode_200() throws JsonProcessingException {
         LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
             lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe&service_code=AAA6",
+                "?search-string=Abe&service_codes=AAA6",
                 LrdCourtVenueV2Response[].class,
                 PATH
             );
@@ -51,7 +51,7 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
         assertThat(response).isNotEmpty();
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
         assertThat(Arrays.stream(response).flatMap(venue -> venue.getNames().stream()))
-            .anyMatch(name -> name.getName().contains("Aberdeen"));
+            .anyMatch(name -> name.getNameValue() != null && name.getNameValue().contains("Aberdeen"));
     }
 
     @ParameterizedTest

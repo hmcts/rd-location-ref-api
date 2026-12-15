@@ -241,7 +241,6 @@ class CourtVenueServiceImplTest {
                 .mrdVenueId("MRD-000456")
                 .build()
         );
-        courtVenueRequestParam.setMrdBuildingId("MRD-BLD-38");
         when(courtVenueRepository.findAllWithOpenCourtStatus()).thenReturn(courtVenues);
 
         List<LrdCourtVenueResponse> courtVenueResponses =
@@ -251,40 +250,6 @@ class CourtVenueServiceImplTest {
 
         assertThat(courtVenueResponses).hasSize(1);
         assertThat(courtVenueResponses.get(0).getMrdBuildingLocationId()).isEqualTo("MRD-BLD-38");
-    }
-
-    @Test
-    void testRetrieveCourtVenuesFiltersByClosedCourtStatus() {
-        List<CourtVenue> courtVenues = List.of(
-            CourtVenue.builder()
-                .courtVenueId(5L)
-                .epimmsId("123")
-                .courtType(getCourtType())
-                .openForPublic(true)
-                .courtStatus("Open")
-                .mrdVenueId("MRD-000123")
-                .build(),
-            CourtVenue.builder()
-                .courtVenueId(6L)
-                .epimmsId("456")
-                .courtType(getCourtType())
-                .openForPublic(true)
-                .courtStatus("Closed")
-                .mrdVenueId("MRD-000456")
-                .build()
-        );
-        courtVenueRequestParam.setCourtStatus("Closed");
-        when(courtVenueRepository.findAllCourtVenues()).thenReturn(courtVenues);
-
-        List<LrdCourtVenueResponse> courtVenueResponses =
-            courtVenueService
-                .retrieveCourtVenueDetails(null, null, null, null, null, null,
-                                           false, courtVenueRequestParam);
-
-        assertThat(courtVenueResponses).hasSize(1);
-        assertThat(courtVenueResponses.get(0).getCourtStatus()).isEqualTo("Closed");
-        verify(courtVenueRepository, times(1)).findAllCourtVenues();
-        verify(courtVenueRepository, times(0)).findAllWithOpenCourtStatus();
     }
 
 
@@ -430,13 +395,11 @@ class CourtVenueServiceImplTest {
 
         verifySingleResponse(courtVenueResponse);
         verify(courtVenueRepository, times(1)).findByServiceCodeWithOpenCourtStatus("AAA6");
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findByClusterIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findAll();
         verify(courtVenueRepository, times(0)).findAllWithOpenCourtStatus();
         verify(courtVenueRepository, times(0)).findByCourtTypeIdWithOpenCourtStatus(anyString());
-        verify(courtVenueRepository, times(0)).findByCourtVenueNameOrSiteNameWithOpenCourtStatus(anyString());
     }
 
     @Test
@@ -453,13 +416,11 @@ class CourtVenueServiceImplTest {
 
         verifySingleResponse(courtVenueResponse);
         verify(courtVenueRepository, times(1)).findByServiceCodeWithOpenCourtStatus("AAA6");
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findByClusterIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findAll();
         verify(courtVenueRepository, times(0)).findAllWithOpenCourtStatus();
         verify(courtVenueRepository, times(0)).findByCourtTypeIdWithOpenCourtStatus(anyString());
-        verify(courtVenueRepository, times(0)).findByCourtVenueNameOrSiteNameWithOpenCourtStatus(anyString());
     }
 
     @Test
@@ -499,7 +460,6 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("{123}", null, null, null, null, null,
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0))
             .findByClusterIdWithOpenCourtStatus(anyString());
@@ -514,7 +474,6 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("", null, null, null, 1, null,
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(1))
             .findByClusterIdWithOpenCourtStatus(anyString());
@@ -529,7 +488,6 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("", null, null, 1, null, null,
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(1)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0))
             .findByClusterIdWithOpenCourtStatus(anyString());
@@ -544,7 +502,6 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("", 1, null, null, null, null,
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0))
             .findByClusterIdWithOpenCourtStatus(anyString());
@@ -560,14 +517,12 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("", null, "AAA6", null, null, null,
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findByClusterIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0)).findAll();
         verify(courtVenueRepository, times(0)).findAllWithOpenCourtStatus();
         verify(courtVenueRepository, times(0)).findByCourtTypeIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(1)).findByServiceCodeWithOpenCourtStatus("AAA6");
-        verify(courtVenueRepository, times(0)).findByCourtVenueNameOrSiteNameWithOpenCourtStatus(anyString());
     }
 
     @Test
@@ -576,7 +531,6 @@ class CourtVenueServiceImplTest {
             .retrieveCourtVenueDetails("", null, null, null, null, "test-name",
                                        false, courtVenueRequestParam));
 
-        verify(courtVenueRepository, times(0)).findByEpimmsIdInWithOpenCourtStatus(anyList());
         verify(courtVenueRepository, times(0)).findByRegionIdWithOpenCourtStatus(anyString());
         verify(courtVenueRepository, times(0))
             .findByClusterIdWithOpenCourtStatus(anyString());
@@ -611,10 +565,10 @@ class CourtVenueServiceImplTest {
         verify(courtVenueRepository, times(1)).findBySearchStringAndCourtTypeId("ABC",
                                                                                 List.of("1", "2"),
                                                                                 List.of("AAA2"),
-                                                                                Boolean.TRUE,
-                                                                                Boolean.TRUE,
+                                                                                "Y",
+                                                                                "Y",
                                                                                 "TEST",
-                                                                                Boolean.TRUE);
+                                                                                "Y");
     }
 
     @Test
@@ -733,11 +687,11 @@ class CourtVenueServiceImplTest {
                             .courtName("Court ABC")
                             .siteName("COURT ABC")
                             .venueName("venueName")
-                            .isCaseManagementLocation(Boolean.TRUE)
-                            .isHearingLocation(Boolean.TRUE)
+                            .isCaseManagementLocation("Y")
+                            .isHearingLocation("Y")
                             .welshVenueName("testVenue")
-                            .isTemporaryLocation(Boolean.FALSE)
-                            .isNightingaleCourt(Boolean.FALSE)
+                            .isTemporaryLocation("N")
+                            .isNightingaleCourt("N")
                             .locationType("Court")
                             .parentLocation("366559")
                             .welshCourtName("welshCourtName1")
@@ -747,8 +701,6 @@ class CourtVenueServiceImplTest {
                             .mrdVenueId("765")
                             .serviceUrl("https://serviceurl.com")
                             .factUrl("https://facturl.com")
-                            .districtRegistryVenueId("DR123")
-                            .appealCentreVenueId("AC123")
                             .serviceCode("AAA2")
                             .build());
 
@@ -769,11 +721,11 @@ class CourtVenueServiceImplTest {
                             .courtType(getCourtType())
                             .openForPublic(true)
                             .venueName("venueName1")
-                            .isCaseManagementLocation(Boolean.FALSE)
-                            .isHearingLocation(Boolean.FALSE)
+                            .isCaseManagementLocation("N")
+                            .isHearingLocation("N")
                             .welshVenueName("testVenue")
-                            .isTemporaryLocation(Boolean.FALSE)
-                            .isNightingaleCourt(Boolean.FALSE)
+                            .isTemporaryLocation("N")
+                            .isNightingaleCourt("N")
                             .locationType("Court")
                             .parentLocation("366559")
                             .welshCourtName("welshCourtName1")
