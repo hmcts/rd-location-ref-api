@@ -26,6 +26,7 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_HEARING_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_TEMPORARY_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_Y;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ONLY_ONE_PARAM_ORG_SERVICES;
@@ -111,7 +112,7 @@ public class ValidationUtils {
 
 
 
-    private static void checkSpecialCharacters(String inputValue) {
+    public static void checkSpecialCharacters(String inputValue) {
         inputValue = StringUtils.trim(inputValue);
         if (Pattern.compile(REG_EXP_WHITE_SPACE).matcher(inputValue).find()
             || !Pattern.compile(REG_EXP_SPCL_CHAR).matcher(inputValue).matches()) {
@@ -266,6 +267,44 @@ public class ValidationUtils {
         }
         validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
     }
+
+    public static void validateUseMappingCode(String useMappingCode) {
+        validateUseMappingCodes(useMappingCode);
+    }
+
+    public static void validateUseMappingCodes(String useMappingCodes) {
+        if (StringUtils.isBlank(useMappingCodes)) {
+            return;
+        }
+        checkIfStringStartsAndEndsWithComma(useMappingCodes, INVALID_USE_MAPPING_CODES);
+        for (String code : useMappingCodes.split(",", -1)) {
+            if (!isRegexSatisfied(code.trim(), ALPHA_NUMERIC_REGEX)) {
+                throw new InvalidRequestException(INVALID_USE_MAPPING_CODES);
+            }
+        }
+    }
+
+    public static void validateSearchNameTypes(String searchNameTypes) {
+        validateCsvAlphaNumericParam(searchNameTypes, "Invalid search_name_types: " + searchNameTypes);
+    }
+
+    public static void validateSearchAddressTypes(String searchAddressTypes) {
+        validateCsvAlphaNumericParam(searchAddressTypes, "Invalid search_address_types: " + searchAddressTypes);
+    }
+
+    public static void validateSearchLanguageCodes(String searchLanguageCodes) {
+        validateCsvAlphaNumericParam(searchLanguageCodes, "Invalid search_language_codes: " + searchLanguageCodes);
+    }
+
+    private static void validateCsvAlphaNumericParam(String csvValue, String exceptionMessage) {
+        checkIfStringStartsAndEndsWithComma(csvValue, exceptionMessage);
+        Arrays.stream(csvValue.strip().split(REG_EXP_COMMA_DILIMETER)).forEach(c -> {
+            if (!isRegexSatisfied(c.trim(), ALPHA_NUMERIC_REGEX)) {
+                throw new InvalidRequestException(exceptionMessage);
+            }
+        });
+    }
+
 
     private static void validateSingleFilters(String value, String filterString) {
         if (value != null

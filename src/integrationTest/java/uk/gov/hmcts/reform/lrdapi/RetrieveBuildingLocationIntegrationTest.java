@@ -579,7 +579,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
             .postcode("AB11 6LT")
             .courtAddress("AB1, 48 HUNTLY STREET, ABERDEEN")
             .courtVenueId("1")
-            .mrdVenueId("765")
+            .mrdVenueId("MRD-1")
             .venueName("venueName1")
             .isCaseManagementLocation("Y")
             .isHearingLocation("Y")

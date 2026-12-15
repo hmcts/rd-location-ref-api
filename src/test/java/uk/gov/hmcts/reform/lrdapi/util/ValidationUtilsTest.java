@@ -23,8 +23,13 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.findInvalidIdentif
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchAddressTypes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchLanguageCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchNameTypes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchStringForBuildingLocationDetails;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateServiceCodes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCode;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCodes;
 
 class ValidationUtilsTest {
 
@@ -283,7 +288,6 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setLocationType("CTSC");
         courtVenueRequestParam.setIsTemporaryLocation("Y");
 
-
         validateCourtVenueFilters(courtVenueRequestParam);
 
         courtVenueRequestParam =
@@ -392,14 +396,12 @@ class ValidationUtilsTest {
         courtVenueRequestParam.setLocationType("     CTSC    ");
         courtVenueRequestParam.setIsTemporaryLocation("Y    ");
 
-
         CourtVenueRequestParam response1 = trimCourtVenueRequestParam(courtVenueRequestParam);
 
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-
+        assertThat(response1.getIsCaseManagementLocation()).isEqualTo("Y");
+        assertThat(response1.getLocationType()).isEqualTo("CTSC");
+        assertThat(response1.getIsTemporaryLocation()).isEqualTo("Y");
 
     }
 
@@ -428,6 +430,59 @@ class ValidationUtilsTest {
             InvalidRequestException.class,
             () -> validateServiceCodes("AAA3, AB_4")
         );
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithValidCodes_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateUseMappingCodes("HEARING,CASE_MANAGEMENT"));
+        assertDoesNotThrow(() -> validateUseMappingCode("HEARING"));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithBlank_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateUseMappingCodes(null));
+        assertDoesNotThrow(() -> validateUseMappingCodes(""));
+        assertDoesNotThrow(() -> validateUseMappingCode("  "));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithInvalidCode_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateUseMappingCodes("HEARING$"));
+    }
+
+    @Test
+    void testValidateUseMappingCodes_WithCommaAtEnd_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateUseMappingCodes("HEARING,"));
+    }
+
+    @Test
+    void testValidateSearchNameTypes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchNameTypes("SITE,COURT,VENUE"));
+    }
+
+    @Test
+    void testValidateSearchNameTypes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchNameTypes("SITE$"));
+    }
+
+    @Test
+    void testValidateSearchAddressTypes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchAddressTypes("MAILING"));
+    }
+
+    @Test
+    void testValidateSearchAddressTypes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchAddressTypes("MAIL,ING$"));
+    }
+
+    @Test
+    void testValidateSearchLanguageCodes_WithValidValues_ShouldNotThrowException() {
+        assertDoesNotThrow(() -> validateSearchLanguageCodes("EN,CY"));
+    }
+
+    @Test
+    void testValidateSearchLanguageCodes_WithInvalidValue_ShouldThrowException() {
+        assertThrows(InvalidRequestException.class, () -> validateSearchLanguageCodes("EN,"));
     }
 
     private List<String> getSingleInvalidIdList() {

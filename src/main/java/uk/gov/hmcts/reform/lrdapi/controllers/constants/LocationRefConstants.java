@@ -20,6 +20,8 @@ public class LocationRefConstants {
     public static final String ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE = "[0-9a-zA-Z]+";
     public static final String REGION_NAME_REGEX = "^[a-zA-Z' -]+";
     public static final String NUMERIC_REGEX = "\\d+";
+    public static final String MRD_VENUE_ID_REGEX = "^[A-Za-z0-9-]+$";
+
     public static final String MRD_BUILDING_ID_REGEX = "^MRD-BLD-\\d+$";
     public static final String BAD_REQUEST_STR = "Bad Request - ";
     public static final String EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED = BAD_REQUEST_STR
@@ -111,6 +113,9 @@ public class LocationRefConstants {
         "is_case_management_location";
     public static final String FILTER_IS_TEMPORARY_LOCATION =
         "is_temporary_location";
+
+    public static final String INVALID_USE_MAPPING_CODES =
+        "Invalid use_mapping_codes. Expected comma-separated use type codes";
 
     public static final String INVALID_ADDITIONAL_FILTER =
         "Invalid %s. Allowed values are Y OR N";
