@@ -162,11 +162,11 @@ public class LrdCourtVenueResponse implements Serializable {
             this.postcode = courtVenue.getPostcode();
             this.welshSiteName = courtVenue.getWelshSiteName();
             this.venueName = courtVenue.getVenueName();
-            this.isCaseManagementLocation = toYesNo(courtVenue.getIsCaseManagementLocation());
-            this.isHearingLocation = toYesNo(courtVenue.getIsHearingLocation());
+            this.isCaseManagementLocation = courtVenue.getIsCaseManagementLocation();
+            this.isHearingLocation = courtVenue.getIsHearingLocation();
             this.welshVenueName = courtVenue.getWelshVenueName();
-            this.isTemporaryLocation = toYesNo(courtVenue.getIsTemporaryLocation());
-            this.isNightingaleCourt = toYesNo(courtVenue.getIsNightingaleCourt());
+            this.isTemporaryLocation = courtVenue.getIsTemporaryLocation();
+            this.isNightingaleCourt = courtVenue.getIsNightingaleCourt();
             this.locationType = courtVenue.getLocationType();
             this.parentLocation = courtVenue.getParentLocation();
             this.welshCourtName = courtVenue.getWelshCourtName();
@@ -183,22 +183,6 @@ public class LrdCourtVenueResponse implements Serializable {
                 regionId = reg.getRegionId();
             });
         }
-    }
-
-    private String toYesNo(String value) {
-        if (value == null) {
-            return null;
-        }
-        if ("Y".equalsIgnoreCase(value) || "N".equalsIgnoreCase(value)) {
-            return value.toUpperCase();
-        }
-        if ("true".equalsIgnoreCase(value)) {
-            return "Y";
-        }
-        if ("false".equalsIgnoreCase(value)) {
-            return "N";
-        }
-        return value;
     }
 
 }
