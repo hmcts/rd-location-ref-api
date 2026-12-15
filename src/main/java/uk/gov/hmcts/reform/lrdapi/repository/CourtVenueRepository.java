@@ -6,7 +6,7 @@ import uk.gov.hmcts.reform.lrdapi.domain.CourtVenue;
 
 import java.util.List;
 
-public interface CourtVenueRepository extends JpaRepository<CourtVenue, Long> {
+public interface CourtVenueRepository extends JpaRepository<CourtVenue, String> {
 
     @Query(value = "select cv from court_venue cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
@@ -52,20 +52,6 @@ public interface CourtVenueRepository extends JpaRepository<CourtVenue, Long> {
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
         + "where cv.courtStatus='Open'")
     List<CourtVenue> findAllWithOpenCourtStatus();
-
-    @Query(value = "select cv from court_venue cv LEFT JOIN FETCH cv.courtType"
-        + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region ")
-    List<CourtVenue> findAllCourtVenues();
-
-    @Query(value = "select cv from court_venue cv LEFT JOIN FETCH cv.courtType"
-        + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
-        + "where cv.epimmsId in (:epimmsIdList) and cv.courtStatus='Open'")
-    List<CourtVenue> findByEpimmsIdInWithOpenCourtStatus(List<String> epimmsIdList);
-
-    @Query(value = "select cv from court_venue cv "
-        + "where (upper(cv.courtName) = upper(:courtVenueName) "
-        + "or upper(cv.siteName) = upper(:courtVenueName)) and cv.courtStatus='Open'")
-    List<CourtVenue> findByCourtVenueNameOrSiteNameWithOpenCourtStatus(String courtVenueName);
 
     @Query(value = "select cv from court_venue cv LEFT JOIN FETCH cv.courtType"
         + " LEFT JOIN FETCH cv.cluster LEFT JOIN FETCH cv.region "
