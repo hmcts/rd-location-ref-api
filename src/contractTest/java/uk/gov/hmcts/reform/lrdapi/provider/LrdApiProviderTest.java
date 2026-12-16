@@ -132,7 +132,8 @@ public class LrdApiProviderTest {
         service.setOrgBusinessArea(orgBusinessArea);
         service.setOrgSubBusinessArea(orgSubBusArea);
         service.setJurisdiction(jurisdiction);
-        service.setLastUpdate(LocalDateTime.now());
+        // Truncate nanos so last_update matches CCD's \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2} regex.
+        service.setLastUpdate(LocalDateTime.of(2023, 10, 5, 12, 0, 0));
         ServiceToCcdCaseTypeAssoc serviceToCcdCaseTypeAssoc = new ServiceToCcdCaseTypeAssoc();
         serviceToCcdCaseTypeAssoc.setId(1L);
         serviceToCcdCaseTypeAssoc.setCcdCaseType("CCDCASETYPE1");
@@ -167,6 +168,7 @@ public class LrdApiProviderTest {
 
         CourtType courtType = getCourtType();
 
+        // Nested court_venues must include the fields CCD type-matches (cluster, phone, dates, welsh_*).
         CourtVenue courtVenue = CourtVenue.builder()
             .courtTypeId("17")
             .courtType(courtType)
@@ -174,11 +176,19 @@ public class LrdApiProviderTest {
             .openForPublic(Boolean.TRUE)
             .epimmsId("123456789")
             .region(region)
+            .cluster(cluster)
             .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 1")
             .courtStatus("Open")
             .postcode("AB11 6LT")
             .courtAddress("AB1, 48 HUNTLY STREET, ABERDEEN")
             .courtVenueId(1L)
+            .phoneNumber("01234 567890")
+            .closedDate(LocalDateTime.of(2021, 1, 1, 0, 0, 0))
+            .courtOpenDate(LocalDateTime.of(2020, 1, 1, 0, 0, 0))
+            .courtLocationCode("12345")
+            .dxAddress("DX 123456")
+            .welshCourtAddress("Tribiwnlys")
+            .welshSiteName("Canolfan Wrandawiad Abertawe 1")
             .venueName(VENUE_NAME)
             .isCaseManagementLocation("Y")
             .isHearingLocation("Y")
