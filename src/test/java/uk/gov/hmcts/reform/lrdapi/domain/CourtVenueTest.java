@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 
 class CourtVenueTest {
@@ -37,7 +37,7 @@ class CourtVenueTest {
         courtVenue.setRegion(region);
         courtVenue.setCourtType(courtType);
         courtVenue.setCluster(cluster);
-        courtVenue.setOpenForPublic(Boolean.TRUE);
+        courtVenue.setOpenForPublic(true);
         courtVenue.setCourtAddress("courtAddress");
         courtVenue.setPostcode("AB EYZ");
         courtVenue.setPhoneNumber("122324234");
@@ -66,7 +66,7 @@ class CourtVenueTest {
         assertEquals(region, courtVenue.getRegion().get());
         assertEquals(courtType, courtVenue.getCourtType());
         assertEquals(cluster, courtVenue.getCluster().get());
-        assertTrue(courtVenue.getOpenForPublic());
+        assertEquals(true, courtVenue.getOpenForPublic());
         assertEquals("courtAddress",courtVenue.getCourtAddress());
         assertEquals("AB EYZ",courtVenue.getPostcode());
         assertEquals("122324234",courtVenue.getPhoneNumber());
@@ -157,7 +157,7 @@ class CourtVenueTest {
         assertEquals("789", courtVenue.getRegion().get().getRegionId());
         assertEquals("20", courtVenue.getCourtType().getCourtTypeId());
         assertEquals("789", courtVenue.getCluster().get().getClusterId());
-        assertTrue(!courtVenue.getOpenForPublic());
+        assertEquals(false, courtVenue.getOpenForPublic());
         assertEquals("courtAddress2", courtVenue.getCourtAddress());
         assertEquals("AB CDE", courtVenue.getPostcode());
         assertEquals("987654321", courtVenue.getPhoneNumber());

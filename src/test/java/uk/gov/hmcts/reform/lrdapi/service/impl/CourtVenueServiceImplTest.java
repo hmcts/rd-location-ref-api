@@ -97,7 +97,7 @@ class CourtVenueServiceImplTest {
         CourtVenue courtVenue = CourtVenue.builder()
             .courtVenueId(1L)
             .courtType(courtType)
-            .openForPublic(Boolean.TRUE)
+            .openForPublic(true)
             .welshVenueName("testVenue")
             .isTemporaryLocation("N")
             .isNightingaleCourt("N")
