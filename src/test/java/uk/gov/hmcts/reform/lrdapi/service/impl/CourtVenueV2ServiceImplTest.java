@@ -209,7 +209,8 @@ class CourtVenueV2ServiceImplTest {
             .build();
         CourtVenueV2 cv1 = CourtVenueV2.builder().mrdVenueId("cv-1").build();
         CourtVenueV2 cv2 = CourtVenueV2.builder().mrdVenueId("cv-2").build();
-        when(courtVenueV2Repository.findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(List.of(cv1, cv2));
+        when(courtVenueV2Repository.findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any()))
+            .thenReturn(List.of(cv1, cv2));
 
         // WHEN
         var response = cut.retrieveCourtVenueDetails(requestParam);

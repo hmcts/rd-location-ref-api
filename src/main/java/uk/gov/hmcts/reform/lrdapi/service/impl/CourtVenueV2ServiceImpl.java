@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.service.impl;
 
-import com.nimbusds.oauth2.sdk.util.CollectionUtils;
+import org.springframework.util.CollectionUtils;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Subquery;
@@ -129,10 +129,10 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             List<Predicate> predicates = new ArrayList<>();
 
             // primary filters
-            if (CollectionUtils.isNotEmpty(requestParams.getMrdVenueIds())) {
+            if (!CollectionUtils.isEmpty(requestParams.getMrdVenueIds())) {
                 predicates.add(criteriaBuilder.upper(root.get("mrdVenueId")).in(requestParams.getMrdVenueIds()));
             }
-            if (CollectionUtils.isNotEmpty(requestParams.getEpimsIds())) {
+            if (!CollectionUtils.isEmpty(requestParams.getEpimsIds())) {
                 predicates.add(root.get("epimsId").in(requestParams.getEpimsIds()));
             }
             if (StringUtils.isNotBlank(requestParams.getServiceCode())) {
@@ -155,7 +155,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             }
 
             // secondary filters
-            if (CollectionUtils.isNotEmpty(requestParams.getUseMappingCodes())) {
+            if (!CollectionUtils.isEmpty(requestParams.getUseMappingCodes())) {
                 Subquery<Integer> useMappingSubquery = query.subquery(Integer.class);
                 var useMapping = useMappingSubquery.from(CourtVenueUse.class);
                 useMappingSubquery.select(criteriaBuilder.literal(1))

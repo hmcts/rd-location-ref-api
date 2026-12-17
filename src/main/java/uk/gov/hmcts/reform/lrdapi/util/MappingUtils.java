@@ -104,10 +104,10 @@ public class MappingUtils {
             .build();
     }
 
-    private static LrdCourtVenueV2Response.ReferenceCode toReferenceCodeResponse(CourtVenueReferenceCode referenceCode) {
+    private static LrdCourtVenueV2Response.ReferenceCode toReferenceCodeResponse(CourtVenueReferenceCode refCode) {
         return LrdCourtVenueV2Response.ReferenceCode.builder()
-            .type(referenceCode.getType())
-            .code(referenceCode.getValue())
+            .type(refCode.getType())
+            .code(refCode.getValue())
             .build();
     }
 

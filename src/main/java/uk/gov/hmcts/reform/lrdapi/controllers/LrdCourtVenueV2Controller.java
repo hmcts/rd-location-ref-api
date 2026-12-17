@@ -107,6 +107,8 @@ public class LrdCourtVenueV2Controller {
                                                 mrdBuildingLocationId);
         }
 
+        locationType = StringUtils.stripToNull(locationType);
+
         // toggle filterOpenVenues based on presence of epims_id or mrd_venue_id parameters
         boolean filterOpenVenues = (StringUtils.isBlank(epimsIds) && StringUtils.isBlank(mrdVenueIds));
 
@@ -118,7 +120,6 @@ public class LrdCourtVenueV2Controller {
                                                                                INVALID_USE_MAPPING_CODES);
         validateMrdBuildingLocationId(mrdBuildingLocationId);
 
-        locationType = StringUtils.stripToNull(locationType);
         if (locationType != null) {
             checkSpecialCharacters(locationType);
         }
