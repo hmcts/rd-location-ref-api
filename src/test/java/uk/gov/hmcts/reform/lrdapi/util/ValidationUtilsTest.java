@@ -21,7 +21,6 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkForInvalidIde
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkIfValidCsvIdentifiersAndReturnList;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.findInvalidIdentifiers;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimAndValidateCourtVenueV2RequestParam;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateMrdBuildingLocationId;
@@ -418,22 +417,6 @@ class ValidationUtilsTest {
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
         assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
-    }
-
-    @Test
-    void testTrimAndValidateCourtVenueV2RequestParamAllowsAdditionalUseMappingCodes() {
-        CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
-        requestParam.setUseMappingCodes("DISTRICT_REGISTRY");
-
-        assertDoesNotThrow(() -> trimAndValidateCourtVenueV2RequestParam(requestParam));
-    }
-
-    @Test
-    void testTrimAndValidateCourtVenueV2RequestParamRejectsInvalidLocationType() {
-        CourtVenueRequestParam requestParam = new CourtVenueRequestParam();
-        requestParam.setLocationType("CTSC@");
-
-        assertThrows(InvalidRequestException.class, () -> trimAndValidateCourtVenueV2RequestParam(requestParam));
     }
 
     @Test

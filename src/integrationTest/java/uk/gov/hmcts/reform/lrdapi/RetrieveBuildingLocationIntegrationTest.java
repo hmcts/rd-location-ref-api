@@ -74,7 +74,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
 
     @Test
     @SuppressWarnings("unchecked")
-    void retrieveBuildLocations_NoepimmsIdGiven_ShouldReturnValidResponseAndStatusCode200() throws
+    void retrieveBuildLocations_NoEpimmsIdGiven_ShouldReturnValidResponseAndStatusCode200() throws
         JsonProcessingException {
 
         final var response = (List<LrdBuildingLocationResponse>)
@@ -89,7 +89,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
     @ParameterizedTest
     @ValueSource(strings = {"ALL", "All", "all", "aLL", "AlL", "alL", "aLl", "ALL,123456"})
     @SuppressWarnings("unchecked")
-    void retrieveBuildLocations_AllepimmsIdGiven_ShouldReturnValidResponseAndStatusCode200(String parameter) throws
+    void retrieveBuildLocations_AllEpimmsIdGiven_ShouldReturnValidResponseAndStatusCode200(String parameter) throws
         JsonProcessingException {
 
         final var response = (List<LrdBuildingLocationResponse>)
@@ -512,6 +512,31 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
     private static LrdBuildingLocationResponse buildingLocation1() {
         Set<LrdCourtVenueResponse> courtVenueResponses = new HashSet<>();
 
+        LrdCourtVenueResponse response2 = LrdCourtVenueResponse.builder()
+            .courtTypeId("17")
+            .courtType("Employment Tribunal")
+            .siteName("Aberdeen Tribunal Hearing Centre 16")
+            .openForPublic("NO")
+            .epimmsId("123456788")
+            .regionId("4")
+            .region("North West")
+            .clusterId("1")
+            .clusterName("Avon, Somerset and Gloucestershire")
+            .courtName("ABERDEEN TRIBUNAL HEARING CENTRE 16")
+            .courtStatus("Closed")
+            .postcode("AB11 1TY")
+            .courtAddress("AB7, 54 HUNTLY STREET, ABERDEEN")
+            .courtVenueId("16")
+            .mrdVenueId("MRD-123456799")
+            .serviceCode("AAA6")
+            .isCaseManagementLocation("Y")
+            .isHearingLocation("N")
+            .isTemporaryLocation("Y")
+            .locationType("CTSC")
+            .externalShortName("Aberdeen Tribunal External")
+            .welshExternalShortName("Welsh External Short Name")
+            .build();
+
         LrdCourtVenueResponse response3 = LrdCourtVenueResponse.builder()
             .courtTypeId("17")
             .courtType("Employment Tribunal")
@@ -531,6 +556,7 @@ class RetrieveBuildingLocationIntegrationTest extends LrdAuthorizationEnabledInt
             .serviceCode("AAA3")
             .build();
 
+        courtVenueResponses.add(response2);
         courtVenueResponses.add(response3);
 
         return getLrdBuildingLocationResponse(
