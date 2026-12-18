@@ -125,6 +125,12 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             root.fetch("region", JoinType.LEFT);
             root.fetch("cluster", JoinType.LEFT);
             root.fetch("courtStatusRef", JoinType.LEFT);
+            root.fetch("names", JoinType.LEFT);
+            root.fetch("addresses", JoinType.LEFT);
+            root.fetch("contacts", JoinType.LEFT);
+            root.fetch("uses", JoinType.LEFT);
+            root.fetch("urls", JoinType.LEFT);
+            root.fetch("referenceCodes", JoinType.LEFT);
 
             List<Predicate> predicates = new ArrayList<>();
 
