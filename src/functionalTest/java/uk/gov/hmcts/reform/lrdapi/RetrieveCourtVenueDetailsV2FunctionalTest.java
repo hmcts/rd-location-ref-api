@@ -33,7 +33,13 @@ class RetrieveCourtVenueDetailsV2FunctionalTest extends AuthorizationFunctionalT
         assertThat(Arrays.stream(response)
                        .map(LrdCourtVenueV2Response::getMrdVenueId))
             .allMatch(mrdVenueId -> mrdVenueId != null && !mrdVenueId.isBlank());
-        assertNotNull(response[0].getCourtUse());
-        assertNotNull(response[0].getNames());
+        Arrays.stream(response).forEach(venue -> {
+            assertNotNull(venue.getCourtUse());
+            assertNotNull(venue.getNames());
+            assertNotNull(venue.getAddresses());
+            assertNotNull(venue.getContacts());
+            assertNotNull(venue.getReferenceCodes());
+            assertNotNull(venue.getUrls());
+        });
     }
 }

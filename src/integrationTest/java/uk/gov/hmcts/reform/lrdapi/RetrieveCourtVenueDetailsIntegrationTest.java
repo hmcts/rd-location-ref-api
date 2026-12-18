@@ -789,6 +789,21 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
         assertThat(response).anyMatch(venue -> "123462".equals(venue.getEpimsId()));
     }
 
+    @Test
+    void retrieveCourtVenuesV2_WithClusterBuildingAndLocationType_ShouldReturnMatchingVenue()
+        throws JsonProcessingException {
+        final var response = (List<LrdCourtVenueV2Response>)
+            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(
+                "?cluster_id=1&mrd_building_location_id=MRD-BLD-385&location_type=CTSC",
+                LrdCourtVenueV2Response[].class, pathV2);
+
+        assertThat(response).hasSize(1);
+        assertThat(response.get(0).getEpimsId()).isEqualTo("123463");
+        assertThat(response.get(0).getClusterId()).isEqualTo("1");
+        assertThat(response.get(0).getMrdBuildingId()).isEqualTo("MRD-BLD-385");
+        assertThat(response.get(0).getLocationType()).isEqualTo("CTSC");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "?epims_ids=NO_MATCH",
