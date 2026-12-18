@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -27,7 +28,6 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_TEMPORARY_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_MRD_BUILDING_ID;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_Y;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_BUILDING_ID_REGEX;
@@ -39,6 +39,7 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.SEARCH_STRING_VALUE_ERROR_MESSAGE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.SERVICE_CODE_START_END_WITH_COMMA;
 
+@Slf4j
 public class ValidationUtils {
 
     private ValidationUtils() {
@@ -114,7 +115,7 @@ public class ValidationUtils {
 
 
 
-    private static void checkSpecialCharacters(String inputValue) {
+    public static void checkSpecialCharacters(String inputValue) {
         inputValue = StringUtils.trim(inputValue);
         if (Pattern.compile(REG_EXP_WHITE_SPACE).matcher(inputValue).find()
             || !Pattern.compile(REG_EXP_SPCL_CHAR).matcher(inputValue).matches()) {
@@ -153,7 +154,7 @@ public class ValidationUtils {
      *
      * @param csvIds           The comma separated identifiers passed in the request.
      * @param exceptionMessage The message to be included in the {@InvalidRequestException} when thrown.
-     *                         The message is expected to have a place holder - "%s" within the string, which is
+     *                         The message is expected to have a placeholder - "%s" within the string, which is
      *                         later replaced by the list of passed comma separated identifiers.
      * @return The list of identifiers that are created from the passed comma separated identifiers.
      */
@@ -179,7 +180,7 @@ public class ValidationUtils {
      * @param log              The {@Slf4j} logger.
      * @param componentName    The LRD API logger name.
      * @param exceptionMessage The message to be included in the {@InvalidRequestException} when thrown.
-     *                         The message is expected to have a place holder - "%s" within the string, which is
+     *                         The message is expected to have a placeholder - "%s" within the string, which is
      *                         later replaced by the list of passed comma separated identifiers.
      */
     public static void checkForInvalidIdentifiersAndRemoveFromIdList(List<String> idList,
@@ -268,18 +269,6 @@ public class ValidationUtils {
         validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
     }
 
-    private static void validateUseMappingCodes(String useMappingCodes) {
-        if (StringUtils.isBlank(useMappingCodes)) {
-            return;
-        }
-        checkIfStringStartsAndEndsWithComma(useMappingCodes, INVALID_USE_MAPPING_CODES);
-        for (String code : useMappingCodes.split(",", -1)) {
-            if (!isRegexSatisfied(code.trim(), ALPHA_NUMERIC_REGEX)) {
-                throw new InvalidRequestException(INVALID_USE_MAPPING_CODES);
-            }
-        }
-    }
-
     public static void validateMrdBuildingLocationId(String mrdBuildingLocationId) {
         if (mrdBuildingLocationId != null && !isRegexSatisfied(mrdBuildingLocationId, MRD_BUILDING_ID_REGEX)) {
             throw new InvalidRequestException(INVALID_MRD_BUILDING_ID);
@@ -311,30 +300,5 @@ public class ValidationUtils {
                                          : null);
         return result;
     }
-
-    public static CourtVenueRequestParam trimAndValidateCourtVenueV2RequestParam(
-        CourtVenueRequestParam requestParam
-    ) {
-        var result = new CourtVenueRequestParam();
-        String useMappingCodes = requestParam.getUseMappingCodes();
-        if (StringUtils.isNotBlank(useMappingCodes)) {
-            useMappingCodes = Arrays.stream(useMappingCodes.split(",", -1))
-                .map(String::strip)
-                .collect(Collectors.joining(COMMA));
-            validateUseMappingCodes(useMappingCodes);
-        } else {
-            useMappingCodes = null;
-        }
-
-        String locationType = StringUtils.stripToNull(requestParam.getLocationType());
-        if (locationType != null) {
-            checkSpecialCharacters(locationType);
-        }
-
-        result.setUseMappingCodes(useMappingCodes);
-        result.setLocationType(locationType);
-        return result;
-    }
-
 
 }

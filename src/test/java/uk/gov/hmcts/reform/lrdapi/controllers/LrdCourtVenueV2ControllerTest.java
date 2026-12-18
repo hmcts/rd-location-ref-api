@@ -1,29 +1,33 @@
 package uk.gov.hmcts.reform.lrdapi.controllers;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParam;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParamV2;
 import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 
 @ExtendWith(MockitoExtension.class)
 class LrdCourtVenueV2ControllerTest {
@@ -34,100 +38,454 @@ class LrdCourtVenueV2ControllerTest {
     @Mock
     private CourtVenueV2Service courtVenueV2Service;
 
-    @Test
-    void retrievesV2ResponsesFromService() {
-        LrdCourtVenueV2Response venue = LrdCourtVenueV2Response.builder()
-            .mrdVenueId("MRD-123456789")
-            .epimsId("123456789")
-            .build();
-        when(courtVenueV2Service.retrieveCourtVenueDetailsV2(
-            eq("123456789"), isNull(), isNull(), isNull(), isNull(), isNull(), eq(false),
-            any(CourtVenueRequestParam.class)
-        )).thenReturn(List.of(venue));
+    @Nested
+    class TestRetrieveCourtVenues {
 
-        ResponseEntity<List<LrdCourtVenueV2Response>> response = retrieve(
-            "123456789", null, null, null, null, null, null, null
-        );
+        @Captor
+        ArgumentCaptor<CourtVenueRequestParamV2> requestParamsCaptor;
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertThat(response.getBody()).containsExactly(venue);
-    }
+        @ParameterizedTest
+        @CsvSource(
+            value = {
+                // ALL
+                "mrdVenueIds,epimsIds,serviceCode,1,2,mrdBuildingLocationId",
+                // MRD Venue IDs + 1
+                "mrdVenueIds,epimsIds,null,null,null,null",
+                "mrdVenueIds,null,serviceCode,null,null,null",
+                "mrdVenueIds,null,null,1,null,null",
+                "mrdVenueIds,null,null,null,2,null",
+                "mrdVenueIds,null,null,null,null,mrdBuildingLocationId",
+                // EPIMS IDs + 1 (NB: epimsIds + serviceCode permitted)
+                "null,epimsIds,null,1,null,null",
+                "null,epimsIds,null,null,2,null",
+                "null,epimsIds,null,null,null,mrdBuildingLocationId",
+                // ServiceCode + 1
+                "null,null,serviceCode,1,null,null",
+                "null,null,serviceCode,null,2,null",
+                "null,null,serviceCode,null,null,mrdBuildingLocationId",
+                // Region ID + 1
+                "null,null,null,1,2,null",
+                "null,null,null,1,null,mrdBuildingLocationId",
+                // Cluster + 1
+                "null,null,null,null,2,mrdBuildingLocationId",
+            },
+            nullValues = {"null"}
+        )
+        void retrieveCourtVenues_throwsError_forInvalidPrimarySearchParameterCombination(String mrdVenueIds,
+                                                                                         String epimsIds,
+                                                                                         String serviceCode,
+                                                                                         Integer regionId,
+                                                                                         Integer clusterId,
+                                                                                         String mrdBuildingLocationId) {
+            // WHEN / THEN
+            assertThrows(InvalidRequestException.class, () -> controller.retrieveCourtVenues(
+                mrdVenueIds,
+                epimsIds,
+                serviceCode,
+                regionId,
+                clusterId,
+                mrdBuildingLocationId,
+                // NB: any secondary search parameters will do
+                null,
+                null
+            ));
+        }
 
-    @Test
-    void passesTrimmedUseMappingCodesToService() {
-        retrieve(null, "AAA1", null, null, null, null, " HEARING, CASE_MANAGEMENT, DISTRICT_REGISTRY ", null);
+        @Test
+        void retrieveCourtVenues_throwsError_forInvalidServiceCode() {
+            // WHEN / THEN
+            assertThrows(InvalidRequestException.class, () -> controller.retrieveCourtVenues(
+                null,
+                null,
+                "not-a-service-code",
+                null,
+                null,
+                null,
+                null,
+                null
+            ));
+        }
 
-        ArgumentCaptor<CourtVenueRequestParam> requestParam = ArgumentCaptor.forClass(CourtVenueRequestParam.class);
-        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
-            isNull(), isNull(), eq("AAA1"), isNull(), isNull(), isNull(), eq(false), requestParam.capture()
-        );
-        assertEquals("HEARING,CASE_MANAGEMENT,DISTRICT_REGISTRY", requestParam.getValue().getUseMappingCodes());
-    }
+        @Test
+        void retrieveCourtVenues_throwsError_forInvalidBuildingLocation() {
+            // WHEN / THEN
+            assertThrows(InvalidRequestException.class, () -> controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                null,
+                null,
+                "not-a-building-id",
+                null,
+                null
+            ));
+        }
 
-    @Test
-    void passesBuildingLocationIdToService() {
-        retrieve(null, null, null, null, null, "MRD-BLD-385", null, null);
+        @Test
+        void retrieveCourtVenues_throwsError_forInvalidLocationType() {
+            // WHEN / THEN
+            assertThrows(InvalidRequestException.class, () -> controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "=not-a-location-type="
+            ));
+        }
 
-        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
-            isNull(), isNull(), isNull(), isNull(), isNull(), eq("MRD-BLD-385"), eq(false),
-            any(CourtVenueRequestParam.class)
-        );
-    }
+        @Test
+        void retrieveCourtVenues_returnsOk_forMrdVenueId_checkOpenFilterFalse_checkSecondaryParams() {
 
-    @Test
-    void rejectsMalformedUseMappingCodes() {
-        InvalidRequestException exception = assertThrows(InvalidRequestException.class, () ->
-            retrieve(null, null, null, null, null, null, "HEARING,,TEMPORARY", null));
+            // GIVEN
+            String mrdVenueIds = "mrdVenueIds";
+            List<String> validatedMrdVenueIds = List.of("validatedMrdVenueIds");
+            when(courtVenueV2Service.prepareMrdVenueIds(mrdVenueIds))
+                .thenReturn(validatedMrdVenueIds);
 
-        assertEquals("Invalid use_mapping_codes. Expected comma-separated use type codes", exception.getMessage());
-        verifyNoInteractions(courtVenueV2Service);
-    }
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
 
-    @Test
-    void rejectsMultiplePrimaryFilters() {
-        assertThrows(InvalidRequestException.class, () ->
-            retrieve("12345", null, "MRD-12345", null, null, null, null, null));
-        verifyNoInteractions(courtVenueV2Service);
-    }
+            String locationType = "locationType";
 
-    @Test
-    void rejectsEpimsAndServiceCodeCombinedWithMrdVenueIds() {
-        assertThrows(InvalidRequestException.class, () ->
-            retrieve("12345", "AAA1", "MRD-12345,MRD-23456", null, null, null, null, null));
-        verifyNoInteractions(courtVenueV2Service);
-    }
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .mrdVenueId(mrdVenueIds)
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
 
-    @Test
-    void acceptsEpimsAndServiceCodeWithSecondaryFilters() {
-        retrieve("12345", "AAA1", null, null, null, null, "HEARING", "CTSC");
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                mrdVenueIds,
+                null,
+                null,
+                null,
+                null,
+                null,
+                useMappings,
+                locationType
+            );
 
-        verify(courtVenueV2Service).retrieveCourtVenueDetailsV2(
-            eq("12345"), isNull(), eq("AAA1"), isNull(), isNull(), isNull(), eq(true),
-            any(CourtVenueRequestParam.class)
-        );
-    }
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
 
-    @Test
-    void rejectsInvalidMrdBuildingLocationId() {
-        assertThrows(InvalidRequestException.class, () ->
-            retrieve(null, null, null, null, null, "not-a-building-id", null, null));
-        verifyNoInteractions(courtVenueV2Service);
-    }
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(validatedMrdVenueIds, requestParams.getMrdVenueIds());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: MRD Venue ID search does not use open filter
+            assertFalse(requestParams.isFilterOpenVenues());
+        }
 
-    private ResponseEntity<List<LrdCourtVenueV2Response>> retrieve(
-        String epimsIds,
-        String serviceCode,
-        String mrdVenueIds,
-        Integer regionId,
-        Integer clusterId,
-        String mrdBuildingLocationId,
-        String useMappingCodes,
-        String locationType
-    ) {
-        return controller.retrieveCourtVenues(
-            epimsIds, serviceCode, mrdVenueIds, regionId, clusterId,
-            mrdBuildingLocationId, useMappingCodes, locationType
-        );
+        @Test
+        void retrieveCourtVenues_returnsOk_forEpimsSearch_checkOpenFilterFalse_checkSecondaryParams() {
+
+            // GIVEN
+            String epimsIds = "epimsIds";
+            List<String> validatedEpimsIds = List.of("validatedEpimsIds");
+            when(courtVenueV2Service.prepareEpimsIds(epimsIds, null))
+                .thenReturn(validatedEpimsIds);
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                    .epimsId(epimsIds)
+                    .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                epimsIds,
+                null,
+                null,
+                null,
+                null,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(validatedEpimsIds, requestParams.getEpimsIds());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: EPIMS ID search does not use open filter
+            assertFalse(requestParams.isFilterOpenVenues());
+        }
+
+        @Test
+        void retrieveCourtVenues_returnsOk_forEpimsAndServiceCodeSearch_checkOpenFilterFalse_checkSecondaryParams() {
+
+            // GIVEN
+            String epimsIds = "epimsIds";
+            String serviceCode = "serviceCode";
+            List<String> validatedEpimsIds = List.of("validatedEpimsIds");
+            when(courtVenueV2Service.prepareEpimsIds(epimsIds, serviceCode))
+                .thenReturn(validatedEpimsIds);
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .epimsId(epimsIds)
+                .serviceCode(serviceCode)
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                epimsIds,
+                serviceCode,
+                null,
+                null,
+                null,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(validatedEpimsIds, requestParams.getEpimsIds());
+            assertEquals(serviceCode, requestParams.getServiceCode());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: EPIMS ID search does not use open filter
+            assertFalse(requestParams.isFilterOpenVenues());
+        }
+
+        @Test
+        void retrieveCourtVenues_returnsOk_forServiceCodeSearch_checkOpenFilterTrue_checkSecondaryParams() {
+
+            // GIVEN
+            String trimmedServiceCode = "serviceCode";
+            String serviceCode = " " + trimmedServiceCode + " ";
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .serviceCode(serviceCode)
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                null,
+                serviceCode,
+                null,
+                null,
+                null,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            // NBL searches on trimmed ServiceCode
+            assertEquals(trimmedServiceCode, requestParams.getServiceCode());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: search will use open filter
+            assertTrue(requestParams.isFilterOpenVenues());
+        }
+
+        @Test
+        void retrieveCourtVenues_returnsOk_forRegionSearch_checkOpenFilterTrue_checkSecondaryParams() {
+
+            // GIVEN
+            Integer regionId = 1;
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .regionId(regionId.toString())
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                regionId,
+                null,
+                null,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(regionId, requestParams.getRegionId());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: search will use open filter
+            assertTrue(requestParams.isFilterOpenVenues());
+        }
+
+        @Test
+        void retrieveCourtVenues_returnsOk_forClusterSearch_checkOpenFilterTrue_checkSecondaryParams() {
+
+            // GIVEN
+            Integer clusterId = 2;
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .clusterId(clusterId.toString())
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                null,
+                clusterId,
+                null,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(clusterId, requestParams.getClusterId());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: search will use open filter
+            assertTrue(requestParams.isFilterOpenVenues());
+        }
+
+        @Test
+        void retrieveCourtVenues_returnsOk_forBuildingLocationSearch_checkOpenFilterTrue_checkSecondaryParams() {
+
+            // GIVEN
+            String mrdBuildingId = "MRD-BLD-385";
+
+            // secondary search params
+            String useMappings = "useMappings";
+            List<String> validatedUseMappings = List.of("validatedUseMappings");
+            when(courtVenueV2Service.prepareTypeCodes(useMappings, INVALID_USE_MAPPING_CODES))
+                .thenReturn(validatedUseMappings);
+
+            String locationType = "locationType";
+
+            // expected Response
+            var venue = LrdCourtVenueV2Response.builder()
+                .mrdBuildingId(mrdBuildingId)
+                .build();
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any()))
+                .thenReturn(List.of(venue));
+
+            // WHEN
+            var response = controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                null,
+                null,
+                mrdBuildingId,
+                useMappings,
+                locationType
+            );
+
+            // THEN
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).containsExactly(venue);
+
+            // verify query params
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            CourtVenueRequestParamV2 requestParams = requestParamsCaptor.getValue();
+            assertNotNull(requestParams);
+            assertEquals(mrdBuildingId, requestParams.getBuildingLocationId());
+            assertEquals(validatedUseMappings, requestParams.getUseMappingCodes());
+            assertEquals(locationType, requestParams.getLocationType());
+            // NB: search will use open filter
+            assertTrue(requestParams.isFilterOpenVenues());
+        }
+
     }
 
 }
