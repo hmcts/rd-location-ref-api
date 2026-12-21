@@ -114,7 +114,7 @@ public class LrdCourtVenueV2Controller {
 
         // validate the request parameters
         List<String> epimsIdList = courtVenueV2Service.prepareEpimsIds(epimsIds, serviceCode);
-        String trimmedServiceCode = validateServiceCode(serviceCode);
+        String trimmedServiceCode = StringUtils.isNotEmpty(serviceCode) ? validateServiceCode(serviceCode) : null;
         List<String> mrdVenueIdList = courtVenueV2Service.prepareMrdVenueIds(mrdVenueIds);
         List<String> useMappingCodeList = courtVenueV2Service.prepareTypeCodes(useMappingCodes,
                                                                                INVALID_USE_MAPPING_CODES);
