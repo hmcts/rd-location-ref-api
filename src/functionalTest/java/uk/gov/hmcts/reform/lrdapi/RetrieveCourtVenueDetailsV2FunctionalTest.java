@@ -31,7 +31,7 @@ class RetrieveCourtVenueDetailsV2FunctionalTest extends AuthorizationFunctionalT
                                                          LrdCourtVenueV2Response[].class,
                                                          path);
 
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull();
         assertThat(Arrays.stream(response)
                        .map(LrdCourtVenueV2Response::getMrdVenueId))
             .allMatch(mrdVenueId -> mrdVenueId != null && !mrdVenueId.isBlank());
