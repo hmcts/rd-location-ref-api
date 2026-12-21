@@ -132,7 +132,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             tuple("FACT", "https://fact.example.gov.uk")
         );
 
-        assertThat(enrichedVenue.getCourtUse()).containsExactly("CASE_MANAGEMENT", "HEARING");
+        assertThat(enrichedVenue.getCourtUse()).containsExactly("CASE_MANAGEMENT", "HEARING", "TEMPORARY");
 
         assertThat(enrichedVenue.getNames()).hasSize(3);
         assertThat(enrichedVenue.getNames()).extracting(
