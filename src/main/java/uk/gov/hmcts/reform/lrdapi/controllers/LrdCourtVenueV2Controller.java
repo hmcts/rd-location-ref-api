@@ -65,7 +65,7 @@ public class LrdCourtVenueV2Controller {
 
         log.info("{} : Inside retrieveCourtVenuesByServiceCodeV2", loggingComponentName);
 
-        String trimmedServiceCode = StringUtils.isNotEmpty(serviceCode) ? validateServiceCode(serviceCode) : null;
+        String trimmedServiceCode = validateServiceCode(serviceCode);
 
         log.info("{} : Calling retrieveCourtVenuesByServiceCodeV2", loggingComponentName);
 

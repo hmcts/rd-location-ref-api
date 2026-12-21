@@ -65,7 +65,7 @@ public class CourtVenueServiceImpl implements CourtVenueService {
     public static String validateServiceCode(String serviceCode) {
         String trimmedServiceCode = StringUtils.strip(serviceCode);
 
-        if (isBlank(trimmedServiceCode)) {
+        if (isBlank(trimmedServiceCode) || "null".equalsIgnoreCase(trimmedServiceCode)) {
             throw new InvalidRequestException("No service code provided");
         }
         if (isFalse(isRegexSatisfied(trimmedServiceCode, ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE))) {
