@@ -30,7 +30,6 @@ class RetrieveCourtVenueDetailsV2FunctionalTest extends AuthorizationFunctionalT
             lrdApiClient.retrieveResponseForGivenRequest(HttpStatus.OK, null,
                                                          LrdCourtVenueV2Response[].class,
                                                          path);
-
         assertThat(response).isNotNull();
         assertThat(Arrays.stream(response)
                        .map(LrdCourtVenueV2Response::getMrdVenueId))
@@ -43,5 +42,19 @@ class RetrieveCourtVenueDetailsV2FunctionalTest extends AuthorizationFunctionalT
             assertNotNull(venue.getReferenceCodes());
             assertNotNull(venue.getUrls());
         });
+    }
+
+    @Test
+    @ToggleEnable(mapKey = mapKey2, withFeature = true)
+    void shouldRetrieveCourtVenuesV2_ByEpimsId_WithStatusCode_200() {
+        final var response = (LrdCourtVenueV2Response[])
+            lrdApiClient.retrieveResponseForGivenRequest(HttpStatus.OK, "?epims_ids=815833",
+                                                         LrdCourtVenueV2Response[].class,
+                                                         path);
+
+        assertThat(response).isNotEmpty();
+        assertThat(Arrays.stream(response)
+                       .map(LrdCourtVenueV2Response::getEpimsId))
+            .allMatch("815833"::equals);
     }
 }
