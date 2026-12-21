@@ -23,9 +23,12 @@ import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
 import java.util.List;
 
+import static org.apache.commons.lang3.BooleanUtils.isFalse;
+import static org.apache.logging.log4j.util.Strings.isBlank;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR;
+import static uk.gov.hmcts.reform.lrdapi.service.impl.CourtVenueServiceImpl.validateServiceCode;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isRegexSatisfied;
 
 
@@ -69,17 +72,10 @@ public class LrdCourtVenueV2Controller {
 
         log.info("{} : Inside retrieveCourtVenuesByServiceCodeV2", loggingComponentName);
 
-        String trimmedServiceCode = StringUtils.strip(serviceCode);
-
-        if (StringUtils.isBlank(trimmedServiceCode) || "null".equalsIgnoreCase(trimmedServiceCode)) {
-            throw new InvalidRequestException("No service code provided");
-        }
-
-        if (!isRegexSatisfied(trimmedServiceCode, ALPHA_NUMERIC_REGEX_WITHOUT_UNDERSCORE)) {
-            throw new InvalidServiceCodeException(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR);
-        }
+        String trimmedServiceCode = StringUtils.isNotEmpty(serviceCode) ? validateServiceCode(serviceCode) : null;
 
         log.info("{} : Calling retrieveCourtVenuesByServiceCodeV2", loggingComponentName);
+
         List<LrdCourtVenueV2Response> response = courtVenueV2Service
             .retrieveCourtVenuesByServiceCodeV2(trimmedServiceCode);
 
