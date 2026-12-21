@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.lrdapi.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -26,8 +27,10 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_HEARING_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.FILTER_IS_TEMPORARY_LOCATION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_MRD_BUILDING_ID;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_N;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.IS_Y;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.MRD_BUILDING_ID_REGEX;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ONLY_ONE_PARAM_ORG_SERVICES;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.REGEX_FOR_BUILDING_LOCATION_SEARCH;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.REG_EXP_COMMA_DILIMETER;
@@ -36,6 +39,7 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.SEARCH_STRING_VALUE_ERROR_MESSAGE;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.SERVICE_CODE_START_END_WITH_COMMA;
 
+@Slf4j
 public class ValidationUtils {
 
     private ValidationUtils() {
@@ -111,7 +115,7 @@ public class ValidationUtils {
 
 
 
-    private static void checkSpecialCharacters(String inputValue) {
+    public static void checkSpecialCharacters(String inputValue) {
         inputValue = StringUtils.trim(inputValue);
         if (Pattern.compile(REG_EXP_WHITE_SPACE).matcher(inputValue).find()
             || !Pattern.compile(REG_EXP_SPCL_CHAR).matcher(inputValue).matches()) {
@@ -120,11 +124,10 @@ public class ValidationUtils {
     }
 
 
-    public static boolean checkBothValuesPresent(String epimmsIds, String courtTypeId, String serviceCode) {
+    public static boolean checkBothValuesPresent(String epimmsIds, String serviceCode) {
         boolean epimmsPresent = StringUtils.isNotBlank(epimmsIds) && !"null".equals(epimmsIds);
-        boolean courtTypePresent = StringUtils.isNotBlank(courtTypeId) && !"null".equals(courtTypeId);
         boolean serviceCodePresent = StringUtils.isNotBlank(serviceCode) && !"null".equals(serviceCode);
-        return epimmsPresent && (courtTypePresent || serviceCodePresent);
+        return epimmsPresent && serviceCodePresent;
     }
 
     public static void checkIfMultipleValuePresentForVenue(final String oneMandatory,String... params) {
@@ -151,7 +154,7 @@ public class ValidationUtils {
      *
      * @param csvIds           The comma separated identifiers passed in the request.
      * @param exceptionMessage The message to be included in the {@InvalidRequestException} when thrown.
-     *                         The message is expected to have a place holder - "%s" within the string, which is
+     *                         The message is expected to have a placeholder - "%s" within the string, which is
      *                         later replaced by the list of passed comma separated identifiers.
      * @return The list of identifiers that are created from the passed comma separated identifiers.
      */
@@ -177,7 +180,7 @@ public class ValidationUtils {
      * @param log              The {@Slf4j} logger.
      * @param componentName    The LRD API logger name.
      * @param exceptionMessage The message to be included in the {@InvalidRequestException} when thrown.
-     *                         The message is expected to have a place holder - "%s" within the string, which is
+     *                         The message is expected to have a placeholder - "%s" within the string, which is
      *                         later replaced by the list of passed comma separated identifiers.
      */
     public static void checkForInvalidIdentifiersAndRemoveFromIdList(List<String> idList,
@@ -260,11 +263,16 @@ public class ValidationUtils {
     public static void validateCourtVenueFilters(CourtVenueRequestParam requestParam) {
         validateSingleFilters(requestParam.getIsHearingLocation(), FILTER_IS_HEARING_LOCATION);
         validateSingleFilters(requestParam.getIsCaseManagementLocation(), FILTER_IS_CASE_MANAGEMENT_LOCATION);
-
         if (ObjectUtils.isNotEmpty(requestParam.getLocationType())) {
             checkSpecialCharacters(requestParam.getLocationType());
         }
         validateSingleFilters(requestParam.getIsTemporaryLocation(), FILTER_IS_TEMPORARY_LOCATION);
+    }
+
+    public static void validateMrdBuildingLocationId(String mrdBuildingLocationId) {
+        if (mrdBuildingLocationId != null && !isRegexSatisfied(mrdBuildingLocationId, MRD_BUILDING_ID_REGEX)) {
+            throw new InvalidRequestException(INVALID_MRD_BUILDING_ID);
+        }
     }
 
     private static void validateSingleFilters(String value, String filterString) {
@@ -292,6 +300,5 @@ public class ValidationUtils {
                                          : null);
         return result;
     }
-
 
 }
