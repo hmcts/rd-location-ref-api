@@ -44,6 +44,27 @@ class LrdCourtVenueV2ControllerTest {
         @Captor
         ArgumentCaptor<CourtVenueRequestParamV2> requestParamsCaptor;
 
+        @Test
+        void retrieveCourtVenues_withoutFilters_returnsOkAndFiltersToOpenVenues() {
+            when(courtVenueV2Service.retrieveCourtVenueDetails(any())).thenReturn(List.of());
+
+            var response = controller.retrieveCourtVenues(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            );
+
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertThat(response.getBody()).isEmpty();
+            verify(courtVenueV2Service).retrieveCourtVenueDetails(requestParamsCaptor.capture());
+            assertTrue(requestParamsCaptor.getValue().isFilterOpenVenues());
+        }
+
         @ParameterizedTest
         @CsvSource(
             value = {
