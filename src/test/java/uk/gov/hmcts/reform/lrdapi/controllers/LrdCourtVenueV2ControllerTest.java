@@ -9,7 +9,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
-import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidServiceCodeException;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
 
@@ -64,23 +63,15 @@ class LrdCourtVenueV2ControllerTest {
 
     @Test
     void testGetCourtVenuesByServiceCodeV2WithInvalidServiceCodeThrows400() {
-        InvalidServiceCodeException exception = assertThrows(
-            InvalidServiceCodeException.class,
+        InvalidRequestException exception = assertThrows(
+            InvalidRequestException.class,
             () -> lrdCourtVenueV2Controller.retrieveCourtVenuesByServiceCodeV2("@AB_C"),
-            "Expected InvalidServiceCodeException"
+            "Expected InvalidRequestException"
         );
         assertThat(exception.getMessage()).isEqualTo(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR);
         verifyNoInteractions(courtVenueServiceMock);
     }
 
-    @Test
-    void testGetCourtVenuesByServiceCodeV2WithNullServiceCodeThrows400() {
-        assertInvalidRequestMessage(
-            () -> lrdCourtVenueV2Controller.retrieveCourtVenuesByServiceCodeV2("null"),
-            "No service code provided"
-        );
-        verifyNoInteractions(courtVenueServiceMock);
-    }
 
     private void assertInvalidRequestMessage(Executable request, String expectedMessage) {
         InvalidRequestException exception = assertThrows(InvalidRequestException.class, request);

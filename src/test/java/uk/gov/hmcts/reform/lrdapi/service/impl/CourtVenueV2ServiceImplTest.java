@@ -50,13 +50,7 @@ class CourtVenueV2ServiceImplTest {
     @Test
     void retrieveCourtVenuesByServiceCodeV2_returnsMappedResponse() {
         CourtVenueV2 courtVenue = buildCourtVenueV2("MRD-1", "12345", "366559");
-        CourtVenueV2 parentVenue = CourtVenueV2.builder()
-            .mrdVenueId("MRD-PARENT")
-            .epimsId("366559")
-            .build();
-
         when(courtVenueV2Repository.findByServiceCode("AAA6")).thenReturn(List.of(courtVenue));
-        when(courtVenueV2Repository.findByEpimsIdIn(List.of("366559"))).thenReturn(List.of(parentVenue));
 
         List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("aaa6");
 
@@ -119,7 +113,8 @@ class CourtVenueV2ServiceImplTest {
 
         when(courtVenueV2Repository.findByServiceCode("AAA6")).thenReturn(List.of(courtVenue));
 
-        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("AAA6");
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service
+            .retrieveCourtVenuesByServiceCodeV2("AAA6");
 
         assertThat(responses).hasSize(1);
         assertThat(responses.get(0).getParentVenueId()).isNull();
@@ -142,6 +137,7 @@ class CourtVenueV2ServiceImplTest {
             .clusterId("8")
             .locationType("CTSC")
             .parentLocation(parentLocation)
+            .parentVenueId(parentLocation == null ? null : "MRD-PARENT")
             .districtRegistryVenueId("DR-1")
             .appealCentreVenueId("AC-1")
             .names(Set.of(new CourtVenueName(mrdVenueId, "SITE", "EN", "Site Name")))

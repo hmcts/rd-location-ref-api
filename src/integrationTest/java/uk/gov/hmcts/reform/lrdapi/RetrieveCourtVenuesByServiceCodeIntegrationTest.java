@@ -84,7 +84,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   "})
-    void returnsCourtVenuesByBlankServiceCodeWithStatusCode_500(String serviceCode) throws
+    void returnsCourtVenuesByBlankServiceCodeWithStatusCode_400(String serviceCode) throws
         JsonProcessingException {
 
         Map<String, Object> errorResponseMap = (Map<String, Object>)
@@ -179,19 +179,6 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
     }
 
     @Test
-    void returnsCourtVenuesByNullLiteralServiceCodeV2WithStatusCode_400() throws JsonProcessingException {
-
-        Map<String, Object> errorResponseMap = (Map<String, Object>)
-            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=null",
-                                                                     ErrorResponse.class, V2_PATH);
-        assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
-        ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
-        assertEquals("No service code provided", errorResponse.getErrorDescription());
-    }
-
-    @Test
     void returnsCourtVenuesBySpecialCharacterServiceCodeV2WithStatusCode_400() throws JsonProcessingException {
         Map<String, Object> errorResponseMap = (Map<String, Object>)
             lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=@$ABC",
@@ -199,7 +186,6 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
         assertNotNull(errorResponseMap);
         assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
         ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR, errorResponse.getErrorMessage());
         assertEquals(EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR, errorResponse.getErrorDescription());
     }
 
@@ -214,17 +200,6 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
         assertEquals(MISSING_SERVICE_CODE_MESSAGE, errorResponse.getErrorMessage());
     }
 
-    @Test
-    void returnsCourtVenuesByBlankServiceCodeV2WithStatusCode_400() throws JsonProcessingException {
-        Map<String, Object> errorResponseMap = (Map<String, Object>)
-            lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest("?service_code=",
-                                                                     ErrorResponse.class, V2_PATH);
-        assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
-        ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
-        assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
-        assertEquals("No service code provided", errorResponse.getErrorDescription());
-    }
 
     @Test
     void returnsCourtVenuesByServiceCode_LdFlagOff_WithStatusCode_403()

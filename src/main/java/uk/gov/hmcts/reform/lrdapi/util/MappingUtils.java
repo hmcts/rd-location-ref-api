@@ -1,7 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi.util;
 
-import java.util.List;
-
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
@@ -10,6 +8,8 @@ import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueReferenceCode;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
+
+import java.util.List;
 
 public class MappingUtils {
 
