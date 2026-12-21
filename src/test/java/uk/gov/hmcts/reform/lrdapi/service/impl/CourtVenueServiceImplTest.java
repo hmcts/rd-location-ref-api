@@ -48,16 +48,16 @@ class CourtVenueServiceImplTest {
 
     @Mock
     CourtTypeServiceAssocRepository courtTypeServiceAssocRepository;
+
     @Mock
     CourtVenueRepository courtVenueRepository;
 
     private CourtVenueRequestParam courtVenueRequestParam;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         courtVenueRequestParam =
             new CourtVenueRequestParam();
-
     }
 
     @Test
@@ -218,7 +218,6 @@ class CourtVenueServiceImplTest {
         verifyMultiResponse(courtVenueResponses);
     }
 
-
     @Test
     void test_RetrieveCourtVenuesByEpimsIDsAndCourtTypeID_OneIdPassed() {
 
@@ -287,8 +286,8 @@ class CourtVenueServiceImplTest {
     @ValueSource(strings = {"All","All,123"})
     void testGetAllCourtVenuesEpimmsIdAllAndCourtTyepId(String epimmsIds) {
         assertThrows(InvalidRequestException.class, () ->
-            courtVenueService.retrieveCourtVenueDetails(epimmsIds, 123, null, null,
-                                                        null, null, true, courtVenueRequestParam));
+            courtVenueService.retrieveCourtVenueDetails(epimmsIds, 123, null,
+                                                        null, null, null, true, courtVenueRequestParam));
     }
 
     @Test
@@ -653,7 +652,7 @@ class CourtVenueServiceImplTest {
 
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("123")
+                             .epimmsId("123")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode")
@@ -689,7 +688,7 @@ class CourtVenueServiceImplTest {
         courtVenues.addAll(prepareCourtVenue());
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("1234")
+                             .epimmsId("1234")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode1")
@@ -739,4 +738,5 @@ class CourtVenueServiceImplTest {
         courtType.setCourtTypeId("courtTypeId");
         return courtType;
     }
+
 }

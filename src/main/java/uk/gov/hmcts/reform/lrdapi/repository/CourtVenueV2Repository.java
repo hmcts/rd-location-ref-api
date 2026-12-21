@@ -29,5 +29,4 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         """)
     List<CourtVenueV2> findByServiceCode(String serviceCode);
 
-
 }
