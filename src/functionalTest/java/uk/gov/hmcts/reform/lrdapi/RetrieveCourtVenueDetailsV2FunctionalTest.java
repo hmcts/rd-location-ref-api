@@ -14,18 +14,17 @@ import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static uk.gov.hmcts.reform.lrdapi.RetrieveCourtVenuesByServiceCodeFunctionalTest.mapKey;
 
 @SerenityTest
 @SpringBootTest
 @WithTags({@WithTag("testType:Functional")})
 @ActiveProfiles("functional")
 class RetrieveCourtVenueDetailsV2FunctionalTest extends AuthorizationFunctionalTest {
-
+    public static final String mapKey2 = "LrdCourtVenueV2Controller.retrieveCourtVenues";
     private static final String path = "/v2/court-venues";
 
     @Test
-    @ToggleEnable(mapKey = mapKey, withFeature = true)
+    @ToggleEnable(mapKey = mapKey2, withFeature = true)
     void shouldRetrieveCourtVenuesV2_WithStatusCode_200() {
         final var response = (LrdCourtVenueV2Response[])
             lrdApiClient.retrieveResponseForGivenRequest(HttpStatus.OK, null,
