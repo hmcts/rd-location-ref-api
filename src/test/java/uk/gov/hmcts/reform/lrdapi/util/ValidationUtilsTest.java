@@ -26,6 +26,7 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenue
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchAddressTypes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchLanguageCodes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchNameTypes;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateMrdBuildingLocationId;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchStringForBuildingLocationDetails;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateServiceCodes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCode;
@@ -92,28 +93,28 @@ class ValidationUtilsTest {
 
     @Test
     void testCheckBothValuesPresents_WithCourtType() {
-        assertThat(checkBothValuesPresent("asd", "123", ""))
+        assertThat(checkBothValuesPresent("asd", "123"))
             .isTrue();
     }
 
 
     @Test
     void testCheckBothValuesPresents_WithServiceCode() {
-        assertThat(checkBothValuesPresent("asd", "", "SRV1"))
+        assertThat(checkBothValuesPresent("asd", "SRV1"))
             .isTrue();
     }
 
 
     @Test
     void testCheckBothValuesPresentsFalse_EpimmsMissing() {
-        assertThat(checkBothValuesPresent("", "123", "SRV1"))
+        assertThat(checkBothValuesPresent("", "SRV1"))
             .isFalse();
     }
 
 
     @Test
     void testCheckBothValuesPresentsFalse_NoCourtTypeOrServiceCode() {
-        assertThat(checkBothValuesPresent("asd", "", ""))
+        assertThat(checkBothValuesPresent("asd", ""))
             .isFalse();
     }
 
@@ -327,6 +328,23 @@ class ValidationUtilsTest {
     }
 
     @Test
+    void testValidateMrdBuildingLocationIdAllowsVariableLengthDigits() {
+        assertDoesNotThrow(() -> validateMrdBuildingLocationId("MRD-BLD-1"));
+        assertDoesNotThrow(() -> validateMrdBuildingLocationId("MRD-BLD-12345"));
+    }
+
+    @Test
+    void testValidateMrdBuildingLocationIdRejectsInvalidValue() {
+        InvalidRequestException exception = assertThrows(
+            InvalidRequestException.class,
+            () -> validateMrdBuildingLocationId("MRD-BLD-ABC")
+        );
+
+        assertEquals("Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>",
+                     exception.getMessage());
+    }
+
+    @Test
     void testValidateCourtVenueRequestParamInvalidValidYValues() {
         CourtVenueRequestParam courtVenueRequestParam1 =
             new CourtVenueRequestParam();
@@ -402,6 +420,9 @@ class ValidationUtilsTest {
         assertThat(response1.getIsCaseManagementLocation()).isEqualTo("Y");
         assertThat(response1.getLocationType()).isEqualTo("CTSC");
         assertThat(response1.getIsTemporaryLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
+        assertThat(response1.getIsHearingLocation()).isEqualTo("Y");
 
     }
 

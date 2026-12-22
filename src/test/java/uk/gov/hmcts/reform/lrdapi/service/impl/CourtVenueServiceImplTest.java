@@ -49,16 +49,16 @@ class CourtVenueServiceImplTest {
 
     @Mock
     CourtTypeServiceAssocRepository courtTypeServiceAssocRepository;
+
     @Mock
     CourtVenueRepository courtVenueRepository;
 
     private CourtVenueRequestParam courtVenueRequestParam;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         courtVenueRequestParam =
             new CourtVenueRequestParam();
-
     }
 
     @Test
@@ -220,6 +220,7 @@ class CourtVenueServiceImplTest {
         verifyMultiResponse(courtVenueResponses);
     }
 
+
     @Test
     void testRetrieveCourtVenuesFiltersByMrdBuildingId() {
         List<CourtVenue> courtVenues = List.of(
@@ -250,6 +251,7 @@ class CourtVenueServiceImplTest {
         assertThat(courtVenueResponses).hasSize(1);
         assertThat(courtVenueResponses.get(0).getMrdBuildingLocationId()).isEqualTo("MRD-BLD-38");
     }
+
 
 
     @Test
@@ -675,7 +677,7 @@ class CourtVenueServiceImplTest {
 
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("123")
+                             .epimmsId("123")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode")
@@ -711,7 +713,7 @@ class CourtVenueServiceImplTest {
         courtVenues.addAll(prepareCourtVenue());
         courtVenues.add(CourtVenue.builder()
                             .courtVenueId(5L)
-                            .epimmsId("1234")
+                             .epimmsId("1234")
                             .region(getRegion())
                             .cluster(getCluster())
                             .postcode("postcode1")
