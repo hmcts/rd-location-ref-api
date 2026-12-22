@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 
 import java.util.Arrays;
@@ -29,6 +31,14 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
         assertThat(venue.getCourtUse()).contains("HEARING");
         assertThat(venue.getReferenceCodes()).isNotEmpty();
         assertThat(venue.getUrls()).isNotEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"deen", "berd"})
+    void matchesSearchTextInsideVenueName(String searchText) throws JsonProcessingException {
+        LrdCourtVenueV2Response[] response = search("?search-string=" + searchText);
+
+        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
     }
 
     @Test
