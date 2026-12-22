@@ -132,8 +132,7 @@ public class LocationRefConstants {
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =
         "Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>";
-    public static final String INVALID_USE_MAPPING_CODES =
-        "Invalid use_mapping_codes. Expected comma-separated use type codes";
+
 
     public static final String IS_Y = "Y";
     public static final String IS_N = "N";

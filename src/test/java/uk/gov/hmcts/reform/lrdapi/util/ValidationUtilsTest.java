@@ -23,10 +23,10 @@ import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.findInvalidIdentif
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.trimCourtVenueRequestParam;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateCourtVenueFilters;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateMrdBuildingLocationId;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchAddressTypes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchLanguageCodes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchNameTypes;
-import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateMrdBuildingLocationId;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateSearchStringForBuildingLocationDetails;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateServiceCodes;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.validateUseMappingCode;

@@ -222,7 +222,7 @@ class CourtVenueServiceImplTest {
 
 
     @Test
-    void testRetrieveCourtVenuesFiltersByMrdBuildingId() {
+    void testRetrieveCourtVenuesIncludesMrdBuildingIds() {
         List<CourtVenue> courtVenues = List.of(
             CourtVenue.builder()
                 .courtVenueId(5L)
@@ -248,8 +248,9 @@ class CourtVenueServiceImplTest {
                 .retrieveCourtVenueDetails(null, null, null, null, null, null,
                                            false, courtVenueRequestParam);
 
-        assertThat(courtVenueResponses).hasSize(1);
+        assertThat(courtVenueResponses).hasSize(2);
         assertThat(courtVenueResponses.get(0).getMrdBuildingLocationId()).isEqualTo("MRD-BLD-38");
+        assertThat(courtVenueResponses.get(1).getMrdBuildingLocationId()).isEqualTo("MRD-BLD-3851");
     }
 
 

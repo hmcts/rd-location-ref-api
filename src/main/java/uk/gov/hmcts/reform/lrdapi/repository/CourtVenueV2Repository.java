@@ -1,12 +1,12 @@
 package uk.gov.hmcts.reform.lrdapi.repository;
 
-import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
+
+import java.util.List;
 
 public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, String>,
     JpaSpecificationExecutor<CourtVenueV2> {
@@ -86,6 +86,6 @@ public interface CourtVenueV2Repository extends JpaRepository<CourtVenueV2, Stri
         @Param("noUseMappingCodes") boolean noUseMappingCodes
     );
 
- }
+}
 
 

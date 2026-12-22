@@ -28,7 +28,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED;
 import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkForInvalidIdentifiersAndRemoveFromIdList;
@@ -289,7 +288,7 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             codes, ALPHA_NUMERIC_REGEX,
                 log, loggingComponentName,
             exceptionMessage
-            );
+        );
 
         return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
     }

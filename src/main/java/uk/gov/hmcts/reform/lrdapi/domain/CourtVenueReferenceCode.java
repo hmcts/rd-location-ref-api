@@ -1,7 +1,5 @@
 package uk.gov.hmcts.reform.lrdapi.domain;
 
-import java.io.Serializable;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -13,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Immutable;
+
+import java.io.Serializable;
 
 @Entity(name = "court_venue_reference_code")
 @Table(name = "court_venue_reference_code")
