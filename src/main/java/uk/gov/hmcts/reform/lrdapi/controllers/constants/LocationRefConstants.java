@@ -117,6 +117,19 @@ public class LocationRefConstants {
     public static final String INVALID_USE_MAPPING_CODES =
         "Invalid use_mapping_codes. Expected comma-separated use type codes";
 
+    public static final String INVALID_SERVICE_CODES =
+        "Invalid service_codes. Expected comma-separated service codes";
+
+    public static final String INVALID_ADDRESS_TYPES =
+        "Invalid search_address_types. Expected comma-separated address types";
+
+    public static final String INVALID_NAME_TYPES =
+        "Invalid search_name_types. Expected comma-separated name types";
+
+    public static final String INVALID_LANGUAGE_CODES =
+        "Invalid search_language_codes. Expected comma-separated language codes";
+
+
     public static final String INVALID_ADDITIONAL_FILTER =
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =

@@ -3,8 +3,6 @@ package uk.gov.hmcts.reform.lrdapi;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
@@ -18,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants.INVALID_REQUEST_EXCEPTION;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_USE_MAPPING_CODES;
 
 @SerenityTest
 @SpringBootTest
@@ -36,7 +34,7 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
         LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
             lrdApiClient.retrieveResponseForGivenRequest(
                 HttpStatus.OK,
-                "?search-string=" + searchResult.searchString() + "&service_code=" + searchResult.serviceCode(),
+                "?search-string=" + searchResult.searchString() + "&service_codes=" + searchResult.serviceCode(),
                 LrdCourtVenueV2Response[].class,
                 PATH
             );
@@ -76,28 +74,18 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
     private record SearchResult(String searchString, String serviceCode) {
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "is_case_management_location,is_case_management_location",
-        "is_hearing_location,is_hearing_location",
-        "is_temporary_location,is_temporary_location",
-        "is_nightingale_court,is_nightingale_court",
-        "is_district_registry,is_district_registry",
-        "is_appeal_centre,is_appeal_centre"
-    })
-    void getCourtVenuesBySearchStringV2WithInvalidCourtUseFilterStatusCode_400(String filterName,
-                                                                               String expectedDescription) {
+    @Test
+    void getCourtVenuesBySearchStringV2WithInvalidUseMappingCodeReturns400() {
         ErrorResponse response = (ErrorResponse)
             lrdApiClient.retrieveResponseForGivenRequest(
                 HttpStatus.BAD_REQUEST,
-                "?search-string=Abe&" + filterName + "=P",
+                "?search-string=Abe&use_mapping_codes=HEARING%24",
                 ErrorResponse.class,
                 PATH
             );
 
         assertNotNull(response);
         assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), response.getErrorMessage());
-        assertEquals(String.format(INVALID_ADDITIONAL_FILTER, expectedDescription),
-                     response.getErrorDescription());
+        assertEquals(INVALID_USE_MAPPING_CODES, response.getErrorDescription());
     }
 }

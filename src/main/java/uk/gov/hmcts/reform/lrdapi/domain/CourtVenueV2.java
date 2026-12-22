@@ -44,6 +44,9 @@ public class CourtVenueV2 extends CourtVenueBase {
         insertable = false, updatable = false)
     private CourtStatus courtStatusRef;
 
+    @Column(name = "parent_venue_id")
+    private String parentVenueId;
+
     @Column(name = "district_registry_venue_id")
     private String districtRegistryVenueId;
 

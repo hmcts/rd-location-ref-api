@@ -1,68 +1,68 @@
 package uk.gov.hmcts.reform.lrdapi.service.impl;
 
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Subquery;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
+import uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueName;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParamV2;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 import uk.gov.hmcts.reform.lrdapi.service.CourtVenueV2Service;
+import uk.gov.hmcts.reform.lrdapi.util.MappingUtils;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 
-import static org.apache.commons.lang3.ObjectUtils.isEmpty;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.ALPHA_NUMERIC_REGEX;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkForInvalidIdentifiersAndRemoveFromIdList;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.checkIfValidCsvIdentifiersAndReturnList;
+import static uk.gov.hmcts.reform.lrdapi.util.ValidationUtils.isListContainsTextIgnoreCase;
 
 @Slf4j
 @Service
 public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
 
-
-    @Autowired
-    CourtVenueV2Repository courtVenueV2Repository;
+    private final CourtVenueV2Repository courtVenueV2Repository;
 
     @Value("${loggingComponentName}")
     private String loggingComponentName;
 
+    @Autowired
+    public CourtVenueV2ServiceImpl(CourtVenueV2Repository courtVenueV2Repository,
+                                   @Value("${loggingComponentName}")
+                                   String loggingComponentName) {
+        this.courtVenueV2Repository = courtVenueV2Repository;
+        this.loggingComponentName = loggingComponentName;
+    }
+
     @Override
-    public List<LrdCourtVenueV2Response> retrieveCourtVenuesBySearchStringV2(String searchString,
-                                                                             String searchAddressTypes,
-                                                                             String searchLanguageCodes,
-                                                                             String searchNameTypes,
-                                                                             String serviceCodes,
-                                                                             String locationType,
-                                                                             String useMappingCode) {
-        List<String> languageCodes = parseCsv(searchLanguageCodes).stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .toList();
+    public List<LrdCourtVenueV2Response> retrieveCourtVenuesBySearchStringV2(CourtVenueRequestParamV2 params) {
+        List<String> languageCodes = params.getSearchLanguageCodes();
         if (languageCodes.isEmpty()) {
             languageCodes = List.of("EN"); // default when not supplied
         }
 
-        List<String> nameTypes = parseCsv(searchNameTypes).stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .toList();
-        List<String> addressTypes = parseCsv(searchAddressTypes).stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .toList();
-        List<String> serviceCodeList = parseCsv(serviceCodes).stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .toList();
-        List<String> useMappingCodes = parseCsv(useMappingCode).stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .toList();
+        List<String> nameTypes = params.getSearchNameTypes();
+        List<String> addressTypes = params.getSearchAddressTypes();
+        List<String> serviceCodeList = params.getServiceCodes();
+        List<String> useMappingCodes = params.getUseMappingCodes();
 
         boolean noNameTypes = nameTypes.isEmpty();
         boolean noAddressTypes = addressTypes.isEmpty();
@@ -75,10 +75,10 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
         List<String> serviceCodesParam = noServiceCodes ? List.of("") : serviceCodeList;
         List<String> useMappingCodesParam = noUseMappingCodes ? List.of("") : useMappingCodes;
 
-        String locationTypeParam = StringUtils.stripToNull(locationType);
+        String locationTypeParam = StringUtils.stripToNull(params.getLocationType());
 
         List<CourtVenueV2> courtVenues = courtVenueV2Repository.findBySearchString(
-            searchString.toUpperCase(Locale.ROOT),
+            params.getSearchString().toUpperCase(Locale.ROOT),
             nameTypesParam,
             noNameTypes,
             addressTypesParam,
@@ -91,35 +91,13 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             noUseMappingCodes
         );
 
-        handleIfCourtVenuesEmpty(
-            () -> isEmpty(courtVenues),
-            "No court venues found for search criteria: " + searchString,
-            null
-        );
+        if (courtVenues.isEmpty()) {
+            String message = "No court venues found for search criteria: " + params.getSearchString();
+            log.error("{} : {}", loggingComponentName, message);
+            throw new ResourceNotFoundException(message);
+        }
 
         return buildResponses(courtVenues);
-    }
-
-    private List<String> parseCsv(String value) {
-        if (StringUtils.isBlank(value)) {
-            return List.of();
-        }
-        return Arrays.stream(value.split(","))
-            .map(String::strip)
-            .filter(StringUtils::isNotBlank)
-            .toList();
-    }
-
-
-
-    private void handleIfCourtVenuesEmpty(BooleanSupplier courtVenueResponseVerifier,
-                                          String noDataFoundMessage,
-                                          String id) {
-        if (courtVenueResponseVerifier.getAsBoolean()) {
-            noDataFoundMessage = (isNotBlank(id)) ? String.format(noDataFoundMessage, id) : noDataFoundMessage;
-            log.error("{} : {}", loggingComponentName, noDataFoundMessage);
-            throw new ResourceNotFoundException(noDataFoundMessage);
-        }
     }
 
 
@@ -131,8 +109,12 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .distinct()
             .toList();
 
+        CourtVenueRequestParamV2 detailRequest = CourtVenueRequestParamV2.builder()
+            .mrdVenueIds(venueIdsToLoadDetails)
+            .build();
+
         Map<String, CourtVenueV2> venuesWithDetailsByMrdVenueId = venueIdsToLoadDetails.isEmpty() ? Map.of()
-            : courtVenueV2Repository.findByMrdVenueIdInWithDetails(venueIdsToLoadDetails).stream()
+            : courtVenueV2Repository.findAll(buildSpecification(detailRequest)).stream()
                 .collect(Collectors.toMap(cv -> cv.getMrdVenueId().toUpperCase(), cv -> cv, (a, b) -> a));
 
         Map<String, String> parentVenueIdsByEpimmsId = getParentVenueIdsByEpimmsId(courtVenues);
@@ -140,7 +122,12 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
         return courtVenues.stream()
             .filter(cv -> StringUtils.isNotBlank(cv.getMrdVenueId()))
             .map(cv -> venuesWithDetailsByMrdVenueId.getOrDefault(cv.getMrdVenueId().toUpperCase(), cv))
-            .map(courtVenue -> buildCourtVenueV2Response(courtVenue, parentVenueIdsByEpimmsId))
+            .map(courtVenue -> MappingUtils.buildCourtVenueV2Response(courtVenue)
+                .toBuilder()
+                .parentVenueId(parentVenueIdsByEpimmsId.get(
+                    StringUtils.upperCase(courtVenue.getParentLocation())
+                ))
+                .build())
             .toList();
     }
 
@@ -159,92 +146,166 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .collect(Collectors.toMap(cv -> cv.getEpimsId().toUpperCase(), CourtVenueV2::getMrdVenueId, (a, b) -> a));
     }
 
-    private LrdCourtVenueV2Response buildCourtVenueV2Response(CourtVenueV2 courtVenue,
-                                                              Map<String, String> parentVenueIdsByEpimmsId) {
-        List<String> courtUse = courtVenue.getUses().stream()
-            .map(CourtVenueUse::getUseType)
-            .filter(StringUtils::isNotBlank)
-            .distinct()
-            .sorted()
-            .toList();
-        if (courtUse.isEmpty()) {
-            courtUse = List.of();
+    /**
+     * Fetches the complete venue graph for a set of matched venues. The search query remains
+     * responsible for partial name/address matching; this specification is used for detail loading.
+     */
+    private Specification<CourtVenueV2> buildSpecification(CourtVenueRequestParamV2 requestParams) {
+        return (root, query, criteriaBuilder) -> {
+            query.distinct(true);
+            root.fetch("region", JoinType.LEFT);
+            root.fetch("cluster", JoinType.LEFT);
+            root.fetch("courtStatusRef", JoinType.LEFT);
+            root.fetch("names", JoinType.LEFT);
+            root.fetch("addresses", JoinType.LEFT);
+            root.fetch("contacts", JoinType.LEFT);
+            root.fetch("uses", JoinType.LEFT);
+            root.fetch("urls", JoinType.LEFT);
+            root.fetch("referenceCodes", JoinType.LEFT);
+
+            List<Predicate> predicates = new ArrayList<>();
+            if (!CollectionUtils.isEmpty(requestParams.getMrdVenueIds())) {
+                predicates.add(criteriaBuilder.upper(root.get("mrdVenueId")).in(requestParams.getMrdVenueIds()));
+            }
+            if (!CollectionUtils.isEmpty(requestParams.getEpimsIds())) {
+                predicates.add(root.get("epimsId").in(requestParams.getEpimsIds()));
+            }
+            if (StringUtils.isNotBlank(requestParams.getServiceCode())) {
+                predicates.add(criteriaBuilder.equal(
+                    criteriaBuilder.upper(root.get("serviceCode")),
+                    requestParams.getServiceCode().strip().toUpperCase(Locale.ROOT)
+                ));
+            }
+            if (requestParams.getRegionId() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("regionId"), requestParams.getRegionId().toString()));
+            }
+            if (requestParams.getClusterId() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("clusterId"), requestParams.getClusterId().toString()));
+            }
+            if (StringUtils.isNotBlank(requestParams.getBuildingLocationId())) {
+                predicates.add(criteriaBuilder.equal(
+                    criteriaBuilder.upper(root.get("mrdBuildingLocationId")),
+                    requestParams.getBuildingLocationId().strip().toUpperCase(Locale.ROOT)
+                ));
+            }
+            if (!CollectionUtils.isEmpty(requestParams.getUseMappingCodes())) {
+                Subquery<Integer> useMappingSubquery = query.subquery(Integer.class);
+                var useMapping = useMappingSubquery.from(CourtVenueUse.class);
+                useMappingSubquery.select(criteriaBuilder.literal(1))
+                    .where(
+                        criteriaBuilder.equal(useMapping.get("mrdVenueId"), root.get("mrdVenueId")),
+                        criteriaBuilder.upper(useMapping.get("useType")).in(requestParams.getUseMappingCodes())
+                    );
+                predicates.add(criteriaBuilder.exists(useMappingSubquery));
+            }
+            if (StringUtils.isNotBlank(requestParams.getLocationType())) {
+                predicates.add(criteriaBuilder.equal(
+                    criteriaBuilder.upper(root.get("locationType")),
+                    requestParams.getLocationType().strip().toUpperCase(Locale.ROOT)
+                ));
+            }
+            if (requestParams.isFilterOpenVenues()) {
+                predicates.add(criteriaBuilder.equal(criteriaBuilder.upper(root.get("courtStatusCode")), "OPEN"));
+            }
+            return criteriaBuilder.and(predicates.toArray(Predicate[]::new));
+        };
+    }
+
+
+
+    public List<String> prepareEpimsIds(String epimsIds, String serviceCode) {
+
+        if (StringUtils.isBlank(epimsIds)) {
+            return Collections.emptyList();
         }
 
-        List<LrdCourtVenueV2Response.ReferenceCode> referenceCodes = courtVenue.getReferenceCodes().stream()
-            .filter(r -> StringUtils.isNotBlank(r.getType()) && StringUtils.isNotBlank(r.getValue()))
-            .map(r -> LrdCourtVenueV2Response.ReferenceCode.builder().type(r.getType()).code(r.getValue()).build())
-            .toList();
-        if (referenceCodes.isEmpty()) {
-            referenceCodes = List.of();
+        boolean serviceCodePresent = StringUtils.isNotBlank(serviceCode);
+
+        if (epimsIds.strip().equalsIgnoreCase(LocationRefConstants.ALL)) {
+            if (serviceCodePresent) {
+                throw new InvalidRequestException(String.format(EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED, epimsIds));
+            }
+            return Collections.emptyList();
         }
 
-        List<LrdCourtVenueV2Response.Url> urls = courtVenue.getUrls().stream()
-            .filter(u -> StringUtils.isNotBlank(u.getType()) && StringUtils.isNotBlank(u.getUrl()))
-            .map(u -> LrdCourtVenueV2Response.Url.builder().type(u.getType()).urlValue(u.getUrl()).build())
-            .toList();
-        if (urls.isEmpty()) {
-            urls = List.of();
+        List<String> ids = checkIfValidCsvIdentifiersAndReturnList(epimsIds, EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
+        if (isListContainsTextIgnoreCase(ids, LocationRefConstants.ALL)) {
+            if (serviceCodePresent) {
+                throw new InvalidRequestException(String.format(EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED, epimsIds));
+            }
+            return Collections.emptyList();
         }
 
-        var region = courtVenue.getRegion().orElse(null);
-        var cluster = courtVenue.getCluster().orElse(null);
-        var courtStatus = courtVenue.getCourtStatusRef();
+        checkForInvalidIdentifiersAndRemoveFromIdList(ids, ALPHA_NUMERIC_REGEX, log, loggingComponentName,
+                                                      EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED);
 
-        return LrdCourtVenueV2Response.builder()
-            .mrdVenueId(courtVenue.getMrdVenueId())
-            .epimsId(courtVenue.getEpimsId())
-            .mrdBuildingId(courtVenue.getMrdBuildingLocationId())
-            .serviceCode(courtVenue.getServiceCode())
-            .courtStatusCode(courtVenue.getCourtStatusCode())
-            .courtStatusDescription(courtStatus != null ? courtStatus.getCourtStatusDesc()
-                                        : StringUtils.isNotBlank(courtVenue.getCourtStatus())
-                ? courtVenue.getCourtStatus() : courtVenue.getCourtStatusCode())
-            .courtStatusDescriptionCy(courtStatus != null ? courtStatus.getCourtStatusDescCy() : null)
-            .openDate(courtVenue.getCourtOpenDate().map(date -> date.toLocalDate().toString()).orElse(null))
-            .closedDate(courtVenue.getClosedDate().map(date -> date.toLocalDate().toString()).orElse(null))
-            .openForPublic(courtVenue.getOpenForPublic())
-            .dxAddress(courtVenue.getDxAddress())
-            .regionId(courtVenue.getRegionId())
-            .regionName(region != null ? region.getDescription() : null)
-            .regionNameCy(region != null ? region.getWelshDescription() : null)
-            .clusterId(courtVenue.getClusterId())
-            .clusterName(cluster != null ? cluster.getClusterName() : null)
-            .clusterNameCy(cluster != null ? cluster.getWelshClusterName() : null)
-            .locationType(courtVenue.getLocationType())
-            .parentLocation(courtVenue.getParentLocation())
-            .parentVenueId(getParentVenueId(courtVenue.getParentLocation(), parentVenueIdsByEpimmsId))
-            .districtRegistryVenueId(courtVenue.getDistrictRegistryVenueId())
-            .appealCentreVenueId(courtVenue.getAppealCentreVenueId())
-            .courtUse(courtUse)
-            .referenceCodes(referenceCodes)
-            .urls(urls)
-            .names(courtVenue.getNames().stream().map(this::toNameResponse).toList())
-            .addresses(courtVenue.getAddresses().stream().map(this::toAddressResponse).toList())
-            .contacts(courtVenue.getContacts().stream().map(this::toContactResponse).toList())
-            .build();
+        return ids;
     }
 
-    private LrdCourtVenueV2Response.Name toNameResponse(CourtVenueName name) {
-        return LrdCourtVenueV2Response.Name.builder()
-            .type(name.getType()).language(name.getLanguage()).nameValue(name.getName()).build();
-    }
-
-    private LrdCourtVenueV2Response.Address toAddressResponse(CourtVenueAddress address) {
-        return LrdCourtVenueV2Response.Address.builder()
-            .type(address.getType()).addressValue(address.getAddress()).postCode(address.getPostCode())
-            .uprn(address.getUprn()).language(address.getLanguage()).build();
-    }
-
-    private LrdCourtVenueV2Response.Contact toContactResponse(CourtVenueContact contact) {
-        return LrdCourtVenueV2Response.Contact.builder()
-            .method(contact.getMethod()).type(contact.getType()).value(contact.getValue()).build();
-    }
-
-    private String getParentVenueId(String parentLocation, Map<String, String> parentVenueIdsByEpimmsId) {
-        if (StringUtils.isBlank(parentLocation)) {
-            return null;
+    @Override
+    public List<String> prepareAddressTypes(String searchAddressTypes, String exceptionMessage) {
+        if (StringUtils.isBlank(searchAddressTypes)) {
+            return Collections.emptyList();
         }
-        return parentVenueIdsByEpimmsId.get(parentLocation.toUpperCase());
+        List<String> codes = checkIfValidCsvIdentifiersAndReturnList(searchAddressTypes, exceptionMessage);
+        checkForInvalidIdentifiersAndRemoveFromIdList(codes, ALPHA_NUMERIC_REGEX,
+                                                      log, loggingComponentName,
+                                                      exceptionMessage);
+        return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
     }
+
+    @Override
+    public List<String> prepareNameTypes(String searchNameTypes, String exceptionMessage) {
+        if (StringUtils.isBlank(searchNameTypes)) {
+            return Collections.emptyList();
+        }
+        List<String> codes = checkIfValidCsvIdentifiersAndReturnList(searchNameTypes, exceptionMessage);
+        checkForInvalidIdentifiersAndRemoveFromIdList(codes, ALPHA_NUMERIC_REGEX,
+                                                      log, loggingComponentName,
+                                                      exceptionMessage);
+        return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
+    }
+
+    @Override
+    public List<String> prepareLanguageCodes(String searchLanguageCodes, String exceptionMessage) {
+        if (StringUtils.isBlank(searchLanguageCodes)) {
+            return Collections.emptyList();
+        }
+        List<String> codes = checkIfValidCsvIdentifiersAndReturnList(searchLanguageCodes, exceptionMessage);
+        checkForInvalidIdentifiersAndRemoveFromIdList(codes, ALPHA_NUMERIC_REGEX,
+                                                      log, loggingComponentName,
+                                                      exceptionMessage);
+        return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
+    }
+
+
+    @Override
+    public List<String> prepareServiceCodes(String serviceCodes, String exceptionMessage) {
+        if (StringUtils.isBlank(serviceCodes)) {
+            return Collections.emptyList();
+        }
+        List<String> codes = checkIfValidCsvIdentifiersAndReturnList(serviceCodes, exceptionMessage);
+        checkForInvalidIdentifiersAndRemoveFromIdList(
+            codes, ALPHA_NUMERIC_REGEX,
+                log, loggingComponentName,
+            exceptionMessage
+            );
+
+        return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
+    }
+
+
+    @Override
+    public List<String> prepareTypeCodes(String typeCodesCsv, String exceptionMessage) {
+        if (StringUtils.isBlank(typeCodesCsv)) {
+            return Collections.emptyList();
+        }
+        List<String> codes = checkIfValidCsvIdentifiersAndReturnList(typeCodesCsv, exceptionMessage);
+        checkForInvalidIdentifiersAndRemoveFromIdList(codes, ALPHA_NUMERIC_REGEX,
+                                                      log, loggingComponentName,
+                                                      exceptionMessage);
+        return codes.stream().map(code -> code.toUpperCase(Locale.ROOT)).toList();
+    }
+
+
 }

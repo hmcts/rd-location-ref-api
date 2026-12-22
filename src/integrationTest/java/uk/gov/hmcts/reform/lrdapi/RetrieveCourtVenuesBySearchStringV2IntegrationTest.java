@@ -4,122 +4,76 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import net.serenitybdd.annotations.WithTag;
 import net.serenitybdd.annotations.WithTags;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.http.HttpStatus;
-import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 
 import java.util.Arrays;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.INVALID_ADDITIONAL_FILTER;
 
 @WithTags({@WithTag("testType:Integration")})
-@SuppressWarnings("unchecked")
 class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizationEnabledIntegrationTest {
 
     private static final String PATH = "/v2/court-venues/venue-search";
-    private static final String HTTP_STATUS = "http_status";
-    private static final String RESPONSE_BODY = "response_body";
 
     @Test
-    void shouldRetrieveCourtVenuesByServiceCodeWithStatusCode_200() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
-            lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe&service_codes=AAA6",
-                LrdCourtVenueV2Response[].class,
-                PATH
-            );
+    void returnsMappedVenueDetailsForPartialNameSearch() throws JsonProcessingException {
+        LrdCourtVenueV2Response[] response = search("?search-string=Abe");
 
-        assertThat(response).isNotEmpty();
-        assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).contains("AAA6");
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
+        LrdCourtVenueV2Response venue = Arrays.stream(response)
+            .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
+            .findFirst().orElseThrow();
+        assertThat(venue.getNames()).anyMatch(name -> "Aberdeen Tribunal Hearing Centre 7".equals(name.getNameValue()));
+        assertThat(venue.getAddresses()).anyMatch(address -> address.getAddressValue().contains("ABERDEEN"));
+        assertThat(venue.getContacts()).isNotEmpty();
+        assertThat(venue.getCourtUse()).contains("HEARING");
+        assertThat(venue.getReferenceCodes()).isNotEmpty();
+        assertThat(venue.getUrls()).isNotEmpty();
     }
 
     @Test
-    void shouldRetrieveCourtVenuesByPartialSearchStringWithStatusCode_200() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
-            lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe",
-                LrdCourtVenueV2Response[].class,
-                PATH
-            );
+    void filtersByNameTypeAndLanguage() throws JsonProcessingException {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=Caerdydd&search_name_types=COURT&search_language_codes=CY"
+        );
 
-        assertThat(response).isNotEmpty();
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
-        assertThat(Arrays.stream(response).flatMap(venue -> venue.getNames().stream()))
-            .anyMatch(name -> name.getNameValue() != null && name.getNameValue().contains("Aberdeen"));
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-        "is_case_management_location,Y",
-        "is_case_management_location,N",
-        "is_hearing_location,Y",
-        "is_hearing_location,N",
-        "is_temporary_location,Y",
-        "is_temporary_location,N",
-        "is_nightingale_court,Y",
-        "is_nightingale_court,N",
-        "is_district_registry,Y",
-        "is_district_registry,N",
-        "is_appeal_centre,Y",
-        "is_appeal_centre,N"
-    })
-    void shouldRetrieveCourtVenuesByCourtUseFilterWithStatusCode_200(String filterName, String filterValue)
-        throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
-            lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe&" + filterName + "=" + filterValue,
-                LrdCourtVenueV2Response[].class,
-                PATH
-            );
-
-        assertThat(response).isNotEmpty();
-        assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).doesNotContainNull();
+        LrdCourtVenueV2Response venue = Arrays.stream(response)
+            .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
+            .findFirst().orElseThrow();
+        assertThat(venue.getNames()).anyMatch(name -> "CY".equals(name.getLanguage())
+            && "COURT".equals(name.getType()));
     }
 
     @Test
-    void shouldRetrieveCourtVenuesByLocationTypeWithStatusCode_200() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
-            lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe&location_type=CTSC",
-                LrdCourtVenueV2Response[].class,
-                PATH
-            );
+    void filtersByAddressTypeAndSearchesAddressText() throws JsonProcessingException {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=AB7&search_address_types=MAILING&search_language_codes=EN"
+        );
 
-        assertThat(response).isNotEmpty();
-        assertThat(response).extracting(LrdCourtVenueV2Response::getLocationType).contains("CTSC");
-        assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).doesNotContainNull();
+        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
+        assertThat(Arrays.stream(response)
+            .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
+            .findFirst().orElseThrow().getAddresses())
+            .allMatch(address -> "MAILING".equals(address.getType()));
     }
 
-    @ParameterizedTest
-    @CsvSource({
-        "is_case_management_location,is_case_management_location",
-        "is_hearing_location,is_hearing_location",
-        "is_temporary_location,is_temporary_location",
-        "is_nightingale_court,is_nightingale_court",
-        "is_district_registry,is_district_registry",
-        "is_appeal_centre,is_appeal_centre"
-    })
-    void shouldReturn400WhenCourtUseFilterIsInvalid(String filterName, String expectedDescription)
-        throws JsonProcessingException {
-        Map<String, Object> errorResponseMap = (Map<String, Object>)
-            lrdApiClient.findCourtVenuesBySearchString(
-                "?search-string=Abe&" + filterName + "=P",
-                ErrorResponse.class,
-                PATH
-            );
+    @Test
+    void appliesServiceLocationAndUseMappingFilters() throws JsonProcessingException {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=Abe&service_codes=AAA6&location_type=CTSC&use_mapping_codes=HEARING"
+        );
 
-        assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
-        ErrorResponse response = (ErrorResponse) errorResponseMap.get(RESPONSE_BODY);
-        assertThat(response.getErrorDescription()).isEqualTo(String.format(
-            INVALID_ADDITIONAL_FILTER,
-            expectedDescription
-        ));
+        assertThat(response).isNotEmpty();
+        assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).containsOnly("AAA6");
+        assertThat(response).extracting(LrdCourtVenueV2Response::getLocationType).containsOnly("CTSC");
+        assertThat(Arrays.stream(response).flatMap(venue -> venue.getCourtUse().stream()))
+            .contains("HEARING");
+    }
+
+    private LrdCourtVenueV2Response[] search(String query) throws JsonProcessingException {
+        return (LrdCourtVenueV2Response[]) lrdApiClient.findCourtVenuesBySearchString(
+            query, LrdCourtVenueV2Response[].class, PATH
+        );
     }
 }
