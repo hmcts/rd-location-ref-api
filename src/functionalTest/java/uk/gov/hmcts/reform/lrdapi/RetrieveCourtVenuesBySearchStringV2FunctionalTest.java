@@ -26,13 +26,7 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
 
     @Test
     void getCourtVenuesBySearchStringV2WithStatusCode_200() {
-        LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
-            lrdApiClient.retrieveResponseForGivenRequest(
-                HttpStatus.OK,
-                "?search-string=Abe",
-                LrdCourtVenueV2Response[].class,
-                PATH
-            );
+        LrdCourtVenueV2Response[] response = search("?search-string=court");
 
         assertV2ResponseIsPopulated(response);
     }
@@ -40,29 +34,23 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
     @Test
     void getCourtVenuesBySearchStringV2WithNameTypeAndLanguageFilters() {
         LrdCourtVenueV2Response[] response = search(
-            "?search-string=Abe&search_name_types=SITE&search_language_codes=EN"
+            "?search-string=court&search_name_types=COURT&search_language_codes=EN"
         );
 
         assertV2ResponseIsPopulated(response);
-        assertThat(response).flatExtracting(LrdCourtVenueV2Response::getNames)
-            .anySatisfy(name -> {
-                assertThat(name.getType()).isEqualTo("SITE");
-                assertThat(name.getLanguage()).isEqualTo("EN");
-            });
+        assertThat(response).anySatisfy(venue -> assertThat(venue.getNames())
+            .anyMatch(name -> "COURT".equals(name.getType()) && "EN".equals(name.getLanguage())));
     }
 
     @Test
     void getCourtVenuesBySearchStringV2WithAddressTypeAndLanguageFilters() {
         LrdCourtVenueV2Response[] response = search(
-            "?search-string=Abe&search_address_types=MAILING&search_language_codes=EN"
+            "?search-string=street&search_address_types=MAILING&search_language_codes=EN"
         );
 
         assertV2ResponseIsPopulated(response);
-        assertThat(response).flatExtracting(LrdCourtVenueV2Response::getAddresses)
-            .anySatisfy(address -> {
-                assertThat(address.getType()).isEqualTo("MAILING");
-                assertThat(address.getLanguage()).isEqualTo("EN");
-            });
+        assertThat(response).anySatisfy(venue -> assertThat(venue.getAddresses())
+            .anyMatch(address -> "MAILING".equals(address.getType()) && "EN".equals(address.getLanguage())));
     }
 
     private LrdCourtVenueV2Response[] search(String query) {
@@ -91,7 +79,7 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
         ErrorResponse response = (ErrorResponse)
             lrdApiClient.retrieveResponseForGivenRequest(
                 HttpStatus.BAD_REQUEST,
-                "?search-string=Abe&use_mapping_codes=HEARING%24",
+                "?search-string=court&use_mapping_codes=HEARING%24",
                 ErrorResponse.class,
                 PATH
             );
