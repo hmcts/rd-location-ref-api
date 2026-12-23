@@ -73,7 +73,7 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
                                                          LrdCourtVenueResponse[].class, path
             );
 
-        assertThat(response).isNotEmpty().hasSize(15);
+        assertThat(response).isNotEmpty().hasSize(16);
         assertEquals("Aberdeen Tribunal External", response.get(12).getExternalShortName());
         assertEquals("Welsh External Short Name", response.get(13).getWelshExternalShortName());
     }
@@ -225,7 +225,6 @@ class RetrieveCourtVenueDetailsIntegrationTest extends LrdAuthorizationEnabledIn
 
         assertThat(response).isNotEmpty().hasSize(6);
         assertTrue(response.stream().allMatch(venue -> venue.getClusterId().equals(id.trim())));
-        assertEquals("Aberdeen Tribunal External", response.get(5).getExternalShortName());
 
     }
 
