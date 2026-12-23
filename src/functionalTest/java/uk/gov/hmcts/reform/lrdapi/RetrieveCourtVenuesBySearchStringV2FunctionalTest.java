@@ -10,8 +10,6 @@ import uk.gov.hmcts.reform.lib.util.serenity5.SerenityTest;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 
-import java.util.Arrays;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -25,53 +23,67 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFunctionalTest {
 
     private static final String PATH = "/v2/court-venues/venue-search";
-    private static final String[] SEARCH_STRINGS = {"Abe", "Court", "Tribunal"};
 
     @Test
     void getCourtVenuesBySearchStringV2WithStatusCode_200() {
-        SearchResult searchResult = findSearchResultWithServiceCode();
-
         LrdCourtVenueV2Response[] response = (LrdCourtVenueV2Response[])
             lrdApiClient.retrieveResponseForGivenRequest(
                 HttpStatus.OK,
-                "?search-string=" + searchResult.searchString() + "&service_codes=" + searchResult.serviceCode(),
+                "?search-string=Abe",
                 LrdCourtVenueV2Response[].class,
                 PATH
             );
 
+        assertV2ResponseIsPopulated(response);
+    }
+
+    @Test
+    void getCourtVenuesBySearchStringV2WithNameTypeAndLanguageFilters() {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=Abe&search_name_types=SITE&search_language_codes=EN"
+        );
+
+        assertV2ResponseIsPopulated(response);
+        assertThat(response).flatExtracting(LrdCourtVenueV2Response::getNames)
+            .anySatisfy(name -> {
+                assertThat(name.getType()).isEqualTo("SITE");
+                assertThat(name.getLanguage()).isEqualTo("EN");
+            });
+    }
+
+    @Test
+    void getCourtVenuesBySearchStringV2WithAddressTypeAndLanguageFilters() {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=Abe&search_address_types=MAILING&search_language_codes=EN"
+        );
+
+        assertV2ResponseIsPopulated(response);
+        assertThat(response).flatExtracting(LrdCourtVenueV2Response::getAddresses)
+            .anySatisfy(address -> {
+                assertThat(address.getType()).isEqualTo("MAILING");
+                assertThat(address.getLanguage()).isEqualTo("EN");
+            });
+    }
+
+    private LrdCourtVenueV2Response[] search(String query) {
+        return (LrdCourtVenueV2Response[]) lrdApiClient.retrieveResponseForGivenRequest(
+            HttpStatus.OK, query, LrdCourtVenueV2Response[].class, PATH
+        );
+    }
+
+    private void assertV2ResponseIsPopulated(LrdCourtVenueV2Response[] response) {
         assertNotNull(response);
         assertThat(response).isNotEmpty();
-        assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).contains(searchResult.serviceCode());
-        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).doesNotContainNull();
-    }
-
-    private SearchResult findSearchResultWithServiceCode() {
-        for (String searchString : SEARCH_STRINGS) {
-            LrdCourtVenueV2Response[] searchResponse = (LrdCourtVenueV2Response[])
-                lrdApiClient.retrieveResponseForGivenRequest(
-                    HttpStatus.OK,
-                    "?search-string=" + searchString,
-                    LrdCourtVenueV2Response[].class,
-                    PATH
-                );
-
-            if (searchResponse != null) {
-                for (LrdCourtVenueV2Response venue : searchResponse) {
-                    if (isNotBlank(venue.getServiceCode())) {
-                        return new SearchResult(searchString, venue.getServiceCode());
-                    }
-                }
-            }
-        }
-        throw new AssertionError("No court venue test data with a service code found for search strings "
-            + Arrays.toString(SEARCH_STRINGS));
-    }
-
-    private boolean isNotBlank(String value) {
-        return value != null && !value.isBlank();
-    }
-
-    private record SearchResult(String searchString, String serviceCode) {
+        assertThat(response).allSatisfy(venue -> {
+            assertThat(venue.getMrdVenueId()).isNotBlank();
+            assertThat(venue.getCourtStatusCode()).isEqualToIgnoringCase("OPEN");
+            assertThat(venue.getCourtUse()).isNotNull();
+            assertThat(venue.getNames()).isNotNull();
+            assertThat(venue.getAddresses()).isNotNull();
+            assertThat(venue.getContacts()).isNotNull();
+            assertThat(venue.getReferenceCodes()).isNotNull();
+            assertThat(venue.getUrls()).isNotNull();
+        });
     }
 
     @Test
