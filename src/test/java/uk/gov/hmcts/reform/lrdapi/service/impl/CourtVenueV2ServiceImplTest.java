@@ -17,6 +17,7 @@ import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -89,6 +90,33 @@ class CourtVenueV2ServiceImplTest {
             "ABC", List.of(""), true, List.of(""), true, List.of("EN"), List.of(""), true, null,
             List.of(""), true
         );
+    }
+
+    @Test
+    void buildsResponseWhenParentLocationIsMissing() {
+        CourtVenueV2 venue = CourtVenueV2.builder()
+            .mrdVenueId("MRD-1")
+            .build();
+        when(repository.findBySearchString(
+            eq("ABC"), eq(List.of("")), eq(true), eq(List.of("")), eq(true), eq(List.of("EN")),
+            eq(List.of("")), eq(true), eq(null), eq(List.of("")), eq(true)
+        )).thenReturn(List.of(venue));
+        when(repository.findAll(ArgumentMatchers.<Specification<CourtVenueV2>>any())).thenReturn(List.of(venue));
+
+        List<LrdCourtVenueV2Response> responses = service.retrieveCourtVenuesBySearchStringV2(
+            CourtVenueRequestParamV2.builder()
+                .searchString("ABC")
+                .searchNameTypes(List.of())
+                .searchAddressTypes(List.of())
+                .searchLanguageCodes(List.of())
+                .serviceCodes(List.of())
+                .useMappingCodes(List.of())
+                .build()
+        );
+
+        assertEquals(1, responses.size());
+        assertEquals("MRD-1", responses.get(0).getMrdVenueId());
+        assertNull(responses.get(0).getParentVenueId());
     }
 
     @Test

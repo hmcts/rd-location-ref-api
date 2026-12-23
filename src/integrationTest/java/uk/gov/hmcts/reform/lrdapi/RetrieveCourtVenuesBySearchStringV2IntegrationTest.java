@@ -8,21 +8,21 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 
-import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @WithTags({@WithTag("testType:Integration")})
 class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizationEnabledIntegrationTest {
 
-    private static final String PATH = "/v2/court-venues/venue-search";
+    private static final String PATHV2 = "/v2/court-venues/venue-search";
 
     @Test
     void returnsMappedVenueDetailsForPartialNameSearch() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = search("?search-string=Abe");
+        List<LrdCourtVenueV2Response> response = search("?search-string=Abe");
 
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
-        LrdCourtVenueV2Response venue = Arrays.stream(response)
+        LrdCourtVenueV2Response venue = response.stream()
             .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
             .findFirst().orElseThrow();
         assertThat(venue.getNames()).anyMatch(name -> "Aberdeen Tribunal Hearing Centre 7".equals(name.getNameValue()));
@@ -36,19 +36,19 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
     @ParameterizedTest
     @ValueSource(strings = {"deen", "berd"})
     void matchesSearchTextInsideVenueName(String searchText) throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = search("?search-string=" + searchText);
+        List<LrdCourtVenueV2Response> response = search("?search-string=" + searchText);
 
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
     }
 
     @Test
     void filtersByNameTypeAndLanguage() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = search(
+        List<LrdCourtVenueV2Response> response = search(
             "?search-string=Caerdydd&search_name_types=COURT&search_language_codes=CY"
         );
 
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
-        LrdCourtVenueV2Response venue = Arrays.stream(response)
+        LrdCourtVenueV2Response venue = response.stream()
             .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
             .findFirst().orElseThrow();
         assertThat(venue.getNames()).anyMatch(name -> "CY".equals(name.getLanguage())
@@ -57,12 +57,12 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
 
     @Test
     void filtersByAddressTypeAndSearchesAddressText() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = search(
+        List<LrdCourtVenueV2Response> response = search(
             "?search-string=AB7&search_address_types=MAILING&search_language_codes=EN"
         );
 
         assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId).contains("MRD-123456789");
-        assertThat(Arrays.stream(response)
+        assertThat(response.stream()
             .filter(item -> "MRD-123456789".equals(item.getMrdVenueId()))
             .findFirst().orElseThrow().getAddresses())
             .allMatch(address -> "MAILING".equals(address.getType()));
@@ -70,20 +70,24 @@ class RetrieveCourtVenuesBySearchStringV2IntegrationTest extends LrdAuthorizatio
 
     @Test
     void appliesServiceLocationAndUseMappingFilters() throws JsonProcessingException {
-        LrdCourtVenueV2Response[] response = search(
+        List<LrdCourtVenueV2Response> response = search(
             "?search-string=Abe&service_codes=AAA6&location_type=CTSC&use_mapping_codes=HEARING"
         );
 
         assertThat(response).isNotEmpty();
         assertThat(response).extracting(LrdCourtVenueV2Response::getServiceCode).containsOnly("AAA6");
         assertThat(response).extracting(LrdCourtVenueV2Response::getLocationType).containsOnly("CTSC");
-        assertThat(Arrays.stream(response).flatMap(venue -> venue.getCourtUse().stream()))
+        assertThat(response.stream().flatMap(venue -> venue.getCourtUse().stream()))
             .contains("HEARING");
     }
 
-    private LrdCourtVenueV2Response[] search(String query) throws JsonProcessingException {
-        return (LrdCourtVenueV2Response[]) lrdApiClient.findCourtVenuesBySearchString(
-            query, LrdCourtVenueV2Response[].class, PATH
+    private List<LrdCourtVenueV2Response> search(String query) throws JsonProcessingException {
+        final var response = (List<LrdCourtVenueV2Response>) lrdApiClient.retrieveCourtVenueV2ResponseForGivenRequest(
+            query, LrdCourtVenueV2Response[].class, PATHV2
         );
+        assertThat(response)
+            .as("V2 venue search response for %s (HTTP error responses are returned as a map)", query)
+            .isInstanceOf(List.class);
+        return (List<LrdCourtVenueV2Response>) response;
     }
 }

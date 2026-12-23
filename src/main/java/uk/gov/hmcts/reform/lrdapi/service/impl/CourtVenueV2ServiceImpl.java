@@ -123,9 +123,8 @@ public class CourtVenueV2ServiceImpl implements CourtVenueV2Service {
             .map(cv -> venuesWithDetailsByMrdVenueId.getOrDefault(cv.getMrdVenueId().toUpperCase(), cv))
             .map(courtVenue -> MappingUtils.buildCourtVenueV2Response(courtVenue)
                 .toBuilder()
-                .parentVenueId(parentVenueIdsByEpimmsId.get(
-                    StringUtils.upperCase(courtVenue.getParentLocation())
-                ))
+                .parentVenueId(StringUtils.isBlank(courtVenue.getParentLocation()) ? null
+                    : parentVenueIdsByEpimmsId.get(StringUtils.upperCase(courtVenue.getParentLocation())))
                 .build())
             .toList();
     }
