@@ -10,7 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import uk.gov.hmcts.reform.lib.util.serenity5.SerenityTest;
 import uk.gov.hmcts.reform.lrdapi.controllers.advice.ErrorResponse;
+import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants.INVALID_REQUEST_EXCEPTION;
@@ -23,13 +25,50 @@ import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConsta
 class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFunctionalTest {
 
     private static final String PATH = "/v2/court-venues/venue-search";
+    private static final String SEEDED_MRD_VENUE_ID = "AKS000002";
+
+    @Test
+    void getCourtVenuesBySearchStringV2WithStatusCode200() {
+        LrdCourtVenueV2Response[] response = search("?search-string=Abe");
+
+        assertThat(response).isNotEmpty();
+        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId)
+            .contains(SEEDED_MRD_VENUE_ID);
+        assertThat(response).allSatisfy(venue -> {
+            assertThat(venue.getCourtStatusCode()).isEqualTo("OPEN");
+            assertThat(venue.getNames()).isNotEmpty();
+            assertThat(venue.getAddresses()).isNotEmpty();
+        });
+    }
+
+    @Test
+    void getCourtVenuesBySearchStringV2WithNameTypeAndLanguageFilters() {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=Abe&search_name_types=COURT&search_language_codes=EN"
+        );
+
+        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId)
+            .contains(SEEDED_MRD_VENUE_ID);
+        assertThat(response).anySatisfy(venue -> assertThat(venue.getNames())
+            .anyMatch(name -> "COURT".equals(name.getType()) && "EN".equals(name.getLanguage())));
+    }
+
+    @Test
+    void getCourtVenuesBySearchStringV2WithAddressTypeAndLanguageFilters() {
+        LrdCourtVenueV2Response[] response = search(
+            "?search-string=AB10&search_address_types=MAILING&search_language_codes=EN"
+        );
+
+        assertThat(response).extracting(LrdCourtVenueV2Response::getMrdVenueId)
+            .contains(SEEDED_MRD_VENUE_ID);
+        assertThat(response).anySatisfy(venue -> assertThat(venue.getAddresses())
+            .anyMatch(address -> "MAILING".equals(address.getType()) && "EN".equals(address.getLanguage())));
+    }
 
     @ParameterizedTest
     @CsvSource({
-        "?search-string=Abe, Abe",
-        "?search-string=court, court",
-        "?search-string=Abe&search_name_types=COURT&search_language_codes=EN, Abe",
-        "?search-string=Abe&search_address_types=MAILING&search_language_codes=EN, Abe"
+        "?search-string=zzznomatch, zzznomatch",
+        "?search-string=zzznomatch&search_name_types=COURT&search_language_codes=EN, zzznomatch"
     })
     void getCourtVenuesBySearchStringV2WithNoMatchingDataReturns404(String query, String searchString) {
         ErrorResponse response = (ErrorResponse) lrdApiClient.retrieveResponseForGivenRequest(
@@ -45,7 +84,7 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
         ErrorResponse response = (ErrorResponse)
             lrdApiClient.retrieveResponseForGivenRequest(
                 HttpStatus.BAD_REQUEST,
-                "?search-string=court&use_mapping_codes=HEARING%24",
+                "?search-string=Abe&use_mapping_codes=HEARING%24",
                 ErrorResponse.class,
                 PATH
             );
@@ -53,5 +92,11 @@ class RetrieveCourtVenuesBySearchStringV2FunctionalTest extends AuthorizationFun
         assertNotNull(response);
         assertEquals(INVALID_REQUEST_EXCEPTION.getErrorMessage(), response.getErrorMessage());
         assertEquals(INVALID_USE_MAPPING_CODES, response.getErrorDescription());
+    }
+
+    private LrdCourtVenueV2Response[] search(String query) {
+        return (LrdCourtVenueV2Response[]) lrdApiClient.retrieveResponseForGivenRequest(
+            HttpStatus.OK, query, LrdCourtVenueV2Response[].class, PATH
+        );
     }
 }
