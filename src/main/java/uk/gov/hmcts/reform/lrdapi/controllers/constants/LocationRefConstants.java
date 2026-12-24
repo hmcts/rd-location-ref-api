@@ -21,6 +21,7 @@ public class LocationRefConstants {
     public static final String REGION_NAME_REGEX = "^[a-zA-Z' -]+";
     public static final String NUMERIC_REGEX = "\\d+";
     public static final String MRD_VENUE_ID_REGEX = "^[A-Za-z0-9-]+$";
+
     public static final String MRD_BUILDING_ID_REGEX = "^MRD-BLD-\\d+$";
     public static final String BAD_REQUEST_STR = "Bad Request - ";
     public static final String EXCEPTION_MSG_NO_VALID_EPIM_ID_PASSED = BAD_REQUEST_STR
@@ -111,12 +112,27 @@ public class LocationRefConstants {
     public static final String FILTER_IS_TEMPORARY_LOCATION =
         "is_temporary_location";
 
+    public static final String INVALID_USE_MAPPING_CODES =
+        "Invalid use_mapping_codes. Expected comma-separated use type codes";
+
+    public static final String INVALID_SERVICE_CODES =
+        "Invalid service_codes. Expected comma-separated service codes";
+
+    public static final String INVALID_ADDRESS_TYPES =
+        "Invalid search_address_types. Expected comma-separated address types";
+
+    public static final String INVALID_NAME_TYPES =
+        "Invalid search_name_types. Expected comma-separated name types";
+
+    public static final String INVALID_LANGUAGE_CODES =
+        "Invalid search_language_codes. Expected comma-separated language codes";
+
+
     public static final String INVALID_ADDITIONAL_FILTER =
         "Invalid %s. Allowed values are Y OR N";
     public static final String INVALID_MRD_BUILDING_ID =
         "Invalid mrd_building_location_id. Expected format is MRD-BLD-<digits>";
-    public static final String INVALID_USE_MAPPING_CODES =
-        "Invalid use_mapping_codes. Expected comma-separated use type codes";
+
 
     public static final String IS_Y = "Y";
     public static final String IS_N = "N";
