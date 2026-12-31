@@ -18,7 +18,6 @@ public class MappingUtils {
     }
 
     public static LrdCourtVenueV2Response buildCourtVenueV2Response(CourtVenueV2 courtVenue) {
-
         var region = courtVenue.getRegion().orElse(null);
         var cluster = courtVenue.getCluster().orElse(null);
         var courtStatus = courtVenue.getCourtStatusRef();
