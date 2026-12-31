@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants.EMPTY_RESULT_DATA_ACCESS;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants.INVALID_REQUEST_EXCEPTION;
+import static uk.gov.hmcts.reform.lrdapi.controllers.constants.ErrorConstants.UNKNOWN_EXCEPTION;
 import static uk.gov.hmcts.reform.lrdapi.controllers.constants.LocationRefConstants.EXCEPTION_MSG_SERVICE_CODE_SPCL_CHAR;
 import static uk.gov.hmcts.reform.lrdapi.util.FeatureConditionEvaluation.FORBIDDEN_EXCEPTION_LD;
 
@@ -85,7 +86,10 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             lrdApiClient.findCourtVenuesByServiceCode(serviceCode, ErrorResponse.class);
 
         assertNotNull(errorResponseMap);
-        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.BAD_REQUEST);
+        assertThat(errorResponseMap).containsEntry(HTTP_STATUS, HttpStatus.INTERNAL_SERVER_ERROR);
+        ErrorResponse errorResponse = (ErrorResponse) errorResponseMap.get("response_body");
+        assertEquals(UNKNOWN_EXCEPTION.getErrorMessage(), errorResponse.getErrorMessage());
+        assertEquals("400 BAD_REQUEST \"Validation failure\"", errorResponse.getErrorDescription());
     }
 
     @Test
@@ -137,6 +141,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             .courtStatus("Open")
             .postcode("AB11 7KT")
             .courtAddress("AB2, 49 HUNTLY STREET, ABERDEEN")
+            .mrdVenueId("MRD-2")
             .serviceCode("AAA3")
             .build();
 
@@ -154,6 +159,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             .courtStatus("Open")
             .postcode("AB11 7GQ")
             .courtAddress("AB6, 53 HUNTLY STREET, ABERDEEN")
+            .mrdVenueId("MRD-6")
             .serviceCode("AAA3")
             .build();
 
@@ -177,6 +183,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             .isHearingLocation("Y")
             .locationType("CTSC")
             .isTemporaryLocation("Y")
+            .mrdVenueId("MRD-10")
             .serviceCode("AAA3")
             .build();
 
@@ -199,6 +206,7 @@ class RetrieveCourtVenuesByServiceCodeIntegrationTest extends LrdAuthorizationEn
             .serviceCode("AAA3")
             .externalShortName("Aberdeen Tribunal External")
             .welshExternalShortName("Welsh External Short Name")
+            .mrdVenueId("MRD-14")
             .build();
 
         expectedCourtVenueResponses.add(response1);

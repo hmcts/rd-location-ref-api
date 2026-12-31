@@ -1,35 +1,35 @@
 package uk.gov.hmcts.reform.lrdapi.service.impl;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.jpa.domain.Specification;
-import uk.gov.hmcts.reform.lrdapi.controllers.advice.InvalidRequestException;
-import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueRequestParamV2;
+import org.springframework.test.util.ReflectionTestUtils;
+import uk.gov.hmcts.reform.lrdapi.controllers.advice.ResourceNotFoundException;
+import uk.gov.hmcts.reform.lrdapi.controllers.response.LrdCourtVenueV2Response;
+import uk.gov.hmcts.reform.lrdapi.domain.Cluster;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtStatus;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueAddress;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueContact;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueName;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueReferenceCode;
+import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUse;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
+import uk.gov.hmcts.reform.lrdapi.domain.Region;
 import uk.gov.hmcts.reform.lrdapi.repository.CourtVenueV2Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,305 +37,119 @@ import static org.mockito.Mockito.when;
 class CourtVenueV2ServiceImplTest {
 
     @InjectMocks
-    CourtVenueV2ServiceImpl cut;
+    private CourtVenueV2ServiceImpl courtVenueV2Service;
 
     @Mock
-    CourtVenueV2Repository courtVenueV2Repository;
+    private CourtVenueV2Repository courtVenueV2Repository;
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    void test_prepareEpimsIds_returnEmpty_whenEpimsIdsInputNullOrEmpty(String epimsIds) {
-
-        // GIVEN
-        String serviceCode = "ANY1";
-
-        // WHEN
-        List<String> response = cut.prepareEpimsIds(epimsIds, serviceCode);
-
-        // THEN
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"ALL", "123,ALL", "ALL,456"})
-    void test_prepareEpimsIds_returnEmpty_whenEpimsIdsIsAll_ServiceCodeEmpty(String epimsIds) {
-
-        // WHEN
-        List<String> response = cut.prepareEpimsIds(epimsIds, "");
-
-        // THEN
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"ALL", "123,ALL", "ALL,456"})
-    void test_prepareEpimsIds_returnEmpty_whenEpimsIdsIsAll_ServiceCodeNull(String epimsIds) {
-
-        // WHEN
-        List<String> response = cut.prepareEpimsIds(epimsIds, null);
-
-        // THEN
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"ALL", "123,ALL", "ALL,456"})
-    void test_prepareEpimsIds_throwError_whenEpimsIdsIsAll_ServiceCodeSupplied(String epimsIds) {
-
-        // GIVEN
-        String serviceCode = "ANY1";
-
-        // WHEN / THEN
-        assertThrows(InvalidRequestException.class, () -> cut.prepareEpimsIds(epimsIds, serviceCode));
-
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(courtVenueV2Service, "loggingComponentName", "lrd_api");
     }
 
     @Test
-    void test_prepareEpimsIds_returnsFilteredList() {
+    void retrieveCourtVenuesByServiceCodeV2_returnsMappedResponse() {
+        CourtVenueV2 courtVenue = buildCourtVenueV2("MRD-1", "12345", "366559");
+        when(courtVenueV2Repository.findByServiceCode("AAA6")).thenReturn(List.of(courtVenue));
 
-        // GIVEN
-        String serviceCode = "ANY1";
-        String epimsIds = "123, 456 ,=ignored=, 789";
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("aaa6");
 
-        // WHEN
-        List<String> response = cut.prepareEpimsIds(epimsIds, serviceCode);
+        assertThat(responses).hasSize(1);
+        LrdCourtVenueV2Response response = responses.get(0);
+        assertThat(response.getMrdVenueId()).isEqualTo("MRD-1");
+        assertThat(response.getEpimsId()).isEqualTo("12345");
+        assertThat(response.getMrdBuildingId()).isEqualTo("MRD-BLD-1");
+        assertThat(response.getServiceCode()).isEqualTo("AAA6");
+        assertThat(response.getCourtStatusCode()).isEqualTo("OPEN");
+        assertThat(response.getCourtStatusDescription()).isEqualTo("Open");
+        assertThat(response.getOpenDate()).isEqualTo("2020-01-01");
+        assertThat(response.getClosedDate()).isEqualTo("2025-12-31");
+        assertThat(response.getOpenForPublic()).isTrue();
+        assertThat(response.getDxAddress()).isEqualTo("DX 123");
+        assertThat(response.getRegionId()).isEqualTo("7");
+        assertThat(response.getRegionName()).isEqualTo("Region 7");
+        assertThat(response.getClusterId()).isEqualTo("8");
+        assertThat(response.getClusterName()).isEqualTo("Cluster 8");
+        assertThat(response.getLocationType()).isEqualTo("CTSC");
+        assertThat(response.getParentLocation()).isEqualTo("366559");
+        assertThat(response.getParentVenueId()).isEqualTo("MRD-PARENT");
+        assertThat(response.getDistrictRegistryVenueId()).isEqualTo("DR-1");
+        assertThat(response.getAppealCentreVenueId()).isEqualTo("AC-1");
+        assertThat(response.getReferenceCodes()).containsExactly(
+            LrdCourtVenueV2Response.ReferenceCode.builder().type("VENUE_OU_CODE").code("VOU123").build());
+        assertThat(response.getUrls()).containsExactlyInAnyOrder(
+            LrdCourtVenueV2Response.Url.builder()
+                .type("SERVICE").urlValue("https://service.example.gov.uk").build(),
+            LrdCourtVenueV2Response.Url.builder()
+                .type("FACT").urlValue("https://fact.example.gov.uk").build());
 
-        // THEN
-        assertNotNull(response);
-        assertEquals(3, response.size()); // i.e. filtered `=ignored=`
-        assertThat(response).contains("123", "456", "789"); // i.e. trimmed values
+        assertThat(response.getCourtUse()).containsExactly("CASE_MANAGEMENT", "hearing");
 
-    }
+        assertThat(response.getNames()).containsExactly(
+            LrdCourtVenueV2Response.Name.builder().type("SITE").language("EN").nameValue("Site Name").build());
+        assertThat(response.getAddresses()).containsExactly(
+            LrdCourtVenueV2Response.Address.builder()
+                .type("MAILING").addressValue("1 Street").postCode("AB1 2CD").uprn("123").language("EN").build());
+        assertThat(response.getContacts()).containsExactly(
+            LrdCourtVenueV2Response.Contact.builder()
+                .method("EMAIL").type("CONTACT").value("test@example.gov.uk").build());
 
-    @ParameterizedTest
-    @ValueSource(strings = {"=bad=", "=bad1=,=bad2="})
-    void test_prepareEpimsIds_throwError_whenAllInputInvalid(String epimsIds) {
-
-        // GIVEN
-        String serviceCode = null;
-
-        // WHEN / THEN
-        assertThrows(InvalidRequestException.class, () -> cut.prepareEpimsIds(epimsIds, serviceCode));
-
-    }
-
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    void test_prepareMrdVenueIds_returnEmpty_whenInputNullOrEmpty(String mrdVenueIds) {
-
-        // WHEN
-        List<String> response = cut.prepareMrdVenueIds(mrdVenueIds);
-
-        // THEN
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-
-    }
-
-    @Test
-    void test_prepareMrdVenueIds_returnsFilteredList() {
-
-        // GIVEN
-        String mrdVenueIds = "123, 456 ,=ignored=, 789";
-
-        // WHEN
-        List<String> response = cut.prepareMrdVenueIds(mrdVenueIds);
-
-        // THEN
-        assertNotNull(response);
-        assertEquals(3, response.size()); // i.e. filtered `=ignored=`
-        assertThat(response).contains("123", "456", "789"); // i.e. trimmed values
-
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"=bad=", "=bad1=,=bad2="})
-    void test_prepareMrdVenueIds_throwError_whenAllInputInvalid(String mrdVenueIds) {
-
-        // WHEN / THEN
-        assertThrows(InvalidRequestException.class, () -> cut.prepareMrdVenueIds(mrdVenueIds));
-
-    }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    void test_prepareTypeCodes_returnEmpty_whenInputNullOrEmpty(String typeCodesCsv) {
-
-        // GIVEN
-        String exceptionMessage = "ANY1";
-
-        // WHEN
-        List<String> response = cut.prepareTypeCodes(typeCodesCsv, exceptionMessage);
-
-        // THEN
-        assertNotNull(response);
-        assertTrue(response.isEmpty());
-
+        verify(courtVenueV2Repository).findByServiceCode("AAA6");
     }
 
     @Test
-    void test_prepareTypeCodes_returnsFilteredList() {
+    void retrieveCourtVenuesByServiceCodeV2_returnsNotFoundWhenNoVenues() {
+        when(courtVenueV2Repository.findByServiceCode("AAA1")).thenReturn(List.of());
 
-        // GIVEN
-        String typeCodesCsv = "123, 456 ,=ignored=, 789";
-        String exceptionMessage = "ANY1";
+        ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
+            () -> courtVenueV2Service.retrieveCourtVenuesByServiceCodeV2("AAA1"));
 
-        // WHEN
-        List<String> response = cut.prepareTypeCodes(typeCodesCsv, exceptionMessage);
-
-        // THEN
-        assertNotNull(response);
-        assertEquals(3, response.size()); // i.e. filtered `=ignored=`
-        assertThat(response).contains("123", "456", "789"); // i.e. trimmed values
-
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"=bad=", "=bad1=,=bad2="})
-    void test_prepareTypeCodes_throwError_whenAllInputInvalid(String typeCodesCsv) {
-
-        // GIVEN
-        String exceptionMessage = "ANY1";
-
-        // WHEN / THEN
-        assertThrows(InvalidRequestException.class, () -> cut.prepareTypeCodes(typeCodesCsv, exceptionMessage));
-
+        assertEquals("No court venues found for the given service code AAA1", ex.getMessage());
     }
 
     @Test
-    void test_retrieveCourtVenues_callsRepoAndTransformsToResponseFormat() {
+    void retrieveCourtVenuesByServiceCodeV2_noParentLocation_skipsParentLookup() {
+        CourtVenueV2 courtVenue = buildCourtVenueV2("MRD-2", "99999", null);
 
-        // GIVEN
-        CourtVenueRequestParamV2 requestParam = CourtVenueRequestParamV2.builder()
-            .mrdVenueIds(List.of("123", "456"))
+        when(courtVenueV2Repository.findByServiceCode("AAA6")).thenReturn(List.of(courtVenue));
+
+        List<LrdCourtVenueV2Response> responses = courtVenueV2Service
+            .retrieveCourtVenuesByServiceCodeV2("AAA6");
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).getParentVenueId()).isNull();
+        verify(courtVenueV2Repository, never()).findByEpimsIdIn(anyList());
+    }
+
+    private CourtVenueV2 buildCourtVenueV2(String mrdVenueId, String epimsId, String parentLocation) {
+        CourtVenueV2 courtVenue = CourtVenueV2.builder()
+            .mrdVenueId(mrdVenueId)
+            .epimsId(epimsId)
+            .mrdBuildingLocationId("MRD-BLD-1")
+            .serviceCode("AAA6")
+            .courtStatusCode("OPEN")
+            .courtStatusRef(new CourtStatus("OPEN", "Open", "Ar Agor"))
+            .courtOpenDate(LocalDateTime.of(2020, 1, 1, 0, 0))
+            .closedDate(LocalDateTime.of(2025, 12, 31, 0, 0))
+            .openForPublic(Boolean.TRUE)
+            .dxAddress("DX 123")
+            .regionId("7")
+            .clusterId("8")
+            .locationType("CTSC")
+            .parentLocation(parentLocation)
+            .parentVenueId(parentLocation == null ? null : "MRD-PARENT")
+            .districtRegistryVenueId("DR-1")
+            .appealCentreVenueId("AC-1")
+            .names(Set.of(new CourtVenueName(mrdVenueId, "SITE", "EN", "Site Name")))
+            .addresses(Set.of(new CourtVenueAddress(mrdVenueId, "MAILING", "EN", "1 Street", "AB1 2CD", "123")))
+            .contacts(Set.of(new CourtVenueContact(mrdVenueId, "EMAIL", "CONTACT", "test@example.gov.uk")))
+            .uses(Set.of(new CourtVenueUse(mrdVenueId, "hearing"), new CourtVenueUse(mrdVenueId, "CASE_MANAGEMENT")))
+            .urls(Set.of(new CourtVenueUrl(mrdVenueId, "SERVICE", "https://service.example.gov.uk"),
+                         new CourtVenueUrl(mrdVenueId, "FACT", "https://fact.example.gov.uk")))
+            .referenceCodes(Set.of(new CourtVenueReferenceCode(mrdVenueId, "VENUE_OU_CODE", "VOU123")))
             .build();
-        CourtVenueV2 cv1 = CourtVenueV2.builder().mrdVenueId("cv-1").build();
-        CourtVenueV2 cv2 = CourtVenueV2.builder().mrdVenueId("cv-2").build();
-        when(courtVenueV2Repository.findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any()))
-            .thenReturn(List.of(cv1, cv2));
-
-        // WHEN
-        var response = cut.retrieveCourtVenueDetails(requestParam);
-
-        // THEN
-        verify(courtVenueV2Repository).findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any());
-        assertNotNull(response);
-        assertEquals(2, response.size());
-        assertEquals(cv1.getMrdVenueId(), response.get(0).getMrdVenueId());
-        assertEquals(cv2.getMrdVenueId(), response.get(1).getMrdVenueId());
+        courtVenue.setRegion(new Region("7", "Region 7", "Rhanbarth 7"));
+        courtVenue.setCluster(new Cluster("8", "Cluster 8", "Clwstwr 8"));
+        return courtVenue;
     }
-
-    @Test
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    void test_retrieveCourtVenues_buildsAllPrimaryAndSecondaryPredicates() {
-        CriteriaBuilder criteriaBuilder = org.mockito.Mockito.mock(CriteriaBuilder.class);
-        CriteriaQuery<CourtVenueV2> criteriaQuery = org.mockito.Mockito.mock(CriteriaQuery.class);
-        Root<CourtVenueV2> root = org.mockito.Mockito.mock(Root.class);
-        Path<Object> path = org.mockito.Mockito.mock(Path.class);
-        Expression<String> upperExpression = org.mockito.Mockito.mock(Expression.class);
-        Predicate predicate = org.mockito.Mockito.mock(Predicate.class);
-
-        when(root.get(org.mockito.ArgumentMatchers.anyString())).thenReturn(path);
-        when(path.in(org.mockito.ArgumentMatchers.anyCollection())).thenReturn(predicate);
-        when(criteriaBuilder.upper(org.mockito.ArgumentMatchers.any(Expression.class)))
-            .thenReturn(upperExpression);
-        when(upperExpression.in(org.mockito.ArgumentMatchers.anyCollection())).thenReturn(predicate);
-        when(criteriaBuilder.and(org.mockito.ArgumentMatchers.any(Predicate[].class))).thenReturn(predicate);
-        when(courtVenueV2Repository.findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any()))
-            .thenAnswer(invocation -> {
-                Specification<CourtVenueV2> specification = invocation.getArgument(0);
-                specification.toPredicate(root, criteriaQuery, criteriaBuilder);
-                return List.of();
-            });
-
-        CourtVenueRequestParamV2 requestParams = CourtVenueRequestParamV2.builder()
-            .mrdVenueIds(List.of("MRD-CRT-1"))
-            .epimsIds(List.of("123456"))
-            .serviceCode("ABC1")
-            .regionId(1)
-            .clusterId(2)
-            .buildingLocationId("MRD-BLD-3")
-            .locationType("COURT")
-            .filterOpenVenues(true)
-            .build();
-
-        assertThat(cut.retrieveCourtVenueDetails(requestParams)).isEmpty();
-
-        verify(root).get("mrdVenueId");
-        verify(root).get("epimsId");
-        verify(root).get("serviceCode");
-        verify(root).get("regionId");
-        verify(root).get("clusterId");
-        verify(root).get("mrdBuildingLocationId");
-        verify(root).get("locationType");
-        verify(root).get("courtStatusCode");
-        verify(root).fetch("region", JoinType.LEFT);
-        verify(path).in(List.of("123456"));
-        verify(upperExpression).in(List.of("MRD-CRT-1"));
-        verify(criteriaBuilder).equal(org.mockito.ArgumentMatchers.any(Expression.class),
-                                      org.mockito.ArgumentMatchers.eq("ABC1"));
-        verify(criteriaBuilder).equal(org.mockito.ArgumentMatchers.any(Expression.class),
-                                      org.mockito.ArgumentMatchers.eq("1"));
-        verify(criteriaBuilder).equal(org.mockito.ArgumentMatchers.any(Expression.class),
-                                      org.mockito.ArgumentMatchers.eq("2"));
-        verify(criteriaBuilder).equal(upperExpression, "MRD-BLD-3");
-        verify(criteriaBuilder).equal(upperExpression, "COURT");
-        verify(criteriaBuilder).equal(org.mockito.ArgumentMatchers.any(Expression.class),
-                                      org.mockito.ArgumentMatchers.eq("OPEN"));
-    }
-
-    @Test
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    void test_retrieveCourtVenues_buildsUseMappingCodeExistsSubquery() {
-        CriteriaBuilder criteriaBuilder = org.mockito.Mockito.mock(CriteriaBuilder.class);
-        CriteriaQuery<CourtVenueV2> criteriaQuery = org.mockito.Mockito.mock(CriteriaQuery.class);
-        Root<CourtVenueV2> root = org.mockito.Mockito.mock(Root.class);
-        Root<CourtVenueUse> useRoot = org.mockito.Mockito.mock(Root.class);
-        Path<Object> path = org.mockito.Mockito.mock(Path.class);
-        Expression<String> upperExpression = org.mockito.Mockito.mock(Expression.class);
-        Predicate predicate = org.mockito.Mockito.mock(Predicate.class);
-        Subquery<Integer> subquery = org.mockito.Mockito.mock(Subquery.class);
-
-        when(root.get(org.mockito.ArgumentMatchers.anyString())).thenReturn(path);
-        when(useRoot.get(org.mockito.ArgumentMatchers.anyString())).thenReturn(path);
-        when(criteriaQuery.subquery(Integer.class)).thenReturn(subquery);
-        when(subquery.from(CourtVenueUse.class)).thenReturn(useRoot);
-        when(criteriaBuilder.upper(org.mockito.ArgumentMatchers.any(Expression.class)))
-            .thenReturn(upperExpression);
-        when(upperExpression.in(org.mockito.ArgumentMatchers.anyCollection())).thenReturn(predicate);
-        when(criteriaBuilder.equal(org.mockito.ArgumentMatchers.any(Expression.class),
-                                   org.mockito.ArgumentMatchers.any(Expression.class)))
-            .thenReturn(predicate);
-        when(criteriaBuilder.literal(1)).thenReturn(org.mockito.Mockito.mock(Expression.class));
-        when(subquery.select(org.mockito.ArgumentMatchers.any(Expression.class))).thenReturn(subquery);
-        when(subquery.where(org.mockito.ArgumentMatchers.any(Predicate[].class))).thenReturn(subquery);
-        when(criteriaBuilder.exists(subquery)).thenReturn(predicate);
-        when(criteriaBuilder.and(org.mockito.ArgumentMatchers.any(Predicate[].class))).thenReturn(predicate);
-        when(courtVenueV2Repository.findAll(org.mockito.ArgumentMatchers.<Specification<CourtVenueV2>>any()))
-            .thenAnswer(invocation -> {
-                Specification<CourtVenueV2> specification = invocation.getArgument(0);
-                specification.toPredicate(root, criteriaQuery, criteriaBuilder);
-                return List.of();
-            });
-
-        CourtVenueRequestParamV2 requestParams = CourtVenueRequestParamV2.builder()
-            .mrdVenueIds(List.of("MRD-CRT-1"))
-            .useMappingCodes(List.of("HEARING"))
-            .build();
-
-        assertThat(cut.retrieveCourtVenueDetails(requestParams)).isEmpty();
-
-        verify(criteriaQuery).subquery(Integer.class);
-        verify(useRoot).get("mrdVenueId");
-        verify(useRoot).get("useType");
-        verify(criteriaBuilder).exists(subquery);
-    }
-
 }

@@ -11,10 +11,12 @@ import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueUrl;
 import uk.gov.hmcts.reform.lrdapi.domain.CourtVenueV2;
 import uk.gov.hmcts.reform.lrdapi.domain.Region;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MappingUtilsTest {
 
@@ -64,6 +66,32 @@ class MappingUtilsTest {
         assertEquals(originalCourtVenueV2.getParentVenueId(), response.getParentVenueId());
         assertEquals(originalCourtVenueV2.getDistrictRegistryVenueId(), response.getDistrictRegistryVenueId());
         assertEquals(originalCourtVenueV2.getAppealCentreVenueId(), response.getAppealCentreVenueId());
+    }
+
+    @Test
+    void buildCourtVenueV2Response_withOptionalFieldsAndChildCollectionsMissing() {
+        CourtVenueV2 courtVenue = CourtVenueV2.builder()
+            .mrdVenueId("MRD-EMPTY")
+            .build();
+
+        var response = MappingUtils.buildCourtVenueV2Response(courtVenue);
+
+        assertNotNull(response);
+        assertEquals("MRD-EMPTY", response.getMrdVenueId());
+        assertNull(response.getOpenDate());
+        assertNull(response.getClosedDate());
+        assertNull(response.getCourtStatusDescription());
+        assertNull(response.getCourtStatusDescriptionCy());
+        assertNull(response.getRegionName());
+        assertNull(response.getRegionNameCy());
+        assertNull(response.getClusterName());
+        assertNull(response.getClusterNameCy());
+        assertEquals(List.of(), response.getAddresses());
+        assertEquals(List.of(), response.getContacts());
+        assertEquals(List.of(), response.getCourtUse());
+        assertEquals(List.of(), response.getNames());
+        assertEquals(List.of(), response.getReferenceCodes());
+        assertEquals(List.of(), response.getUrls());
     }
 
     @Test
